@@ -30,6 +30,7 @@ const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 export function pageCasino(main) {
   const minuteurs = new Set();
+  const enSuspens = new Set(); // parties lancées dont le résultat n'est pas encore affiché
   // un verrou par table : on peut jouer au 21 pendant que la roue tourne
   const occupe = { roue: false, slots: false, b21: false };
 
@@ -178,23 +179,28 @@ export function pageCasino(main) {
     rotation += 1440 + ((cible - (rotation % 360)) + 360) % 360;
     disque.style.transform = `rotate(${rotation}deg)`;
     sortie.textContent = 'La roue tourne…';
+    // le résultat est réglé même si on quitte la page pendant que la roue tourne
+    const resoudre = () => {
+      etat.stats.tours += 1;
+      etat.stats.sorties[tirage.id] = (etat.stats.sorties[tirage.id] || 0) + 1;
+      if (tirage.id === choix) {
+        const gain = mise * MULT_ROUE;
+        etat.stats.gains += gain - mise;
+        gagner(gain, 'roue des inventions');
+        bip(880, 0.15);
+        sortie.textContent = `${tirage.nom} ! Vous remportez ${gain} Chronos.`;
+      } else {
+        etat.stats.gains -= mise;
+        bip(220, 0.12);
+        sortie.textContent = `${tirage.nom}. La banque garde vos ${mise} Chronos.`;
+      }
+      majSolde();
+      tenterMystere('Roue des Inventions');
+      occupe.roue = false;
+    };
+    enSuspens.add(resoudre);
     await attendre(reduit() ? 0 : 3100);
-    etat.stats.tours += 1;
-    etat.stats.sorties[tirage.id] = (etat.stats.sorties[tirage.id] || 0) + 1;
-    if (tirage.id === choix) {
-      const gain = mise * MULT_ROUE;
-      etat.stats.gains += gain - mise;
-      gagner(gain, 'roue des inventions');
-      bip(880, 0.15);
-      sortie.textContent = `${tirage.nom} ! Vous remportez ${gain} Chronos.`;
-    } else {
-      etat.stats.gains -= mise;
-      bip(220, 0.12);
-      sortie.textContent = `${tirage.nom}. La banque garde vos ${mise} Chronos.`;
-    }
-    majSolde();
-    tenterMystere('Roue des Inventions');
-    occupe.roue = false;
+    if (enSuspens.delete(resoudre)) resoudre();
   });
 
   // ---------- Machine à sous quantique ----------
@@ -217,6 +223,31 @@ export function pageCasino(main) {
     const rouleaux = [...main.querySelectorAll('.rouleau')];
     rouleaux.forEach((r) => r.classList.remove('gagnant'));
     const final = [symboleAuHasard(), symboleAuHasard(), symboleAuHasard()];
+    const resoudre = () => {
+      rouleaux.forEach((r, i) => { delete r.dataset.arret; afficherSymbole(r, final[i]); });
+      $('#machine').setAttribute('aria-label', `Rouleaux : ${final.map((s) => s.nom).join(', ')}`);
+
+      const ids = final.map((s) => s.id);
+      const trois = ids[0] === ids[1] && ids[1] === ids[2];
+      const deux = !trois && (ids[0] === ids[1] || ids[1] === ids[2] || ids[0] === ids[2]);
+      let gain = 0, texte;
+      if (trois && ids[0] === '2046') { gain = mise * 50; texte = `JACKPOT 2046 ! ${gain} Chronos`; }
+      else if (trois) { gain = mise * 8; texte = `Trois ${final[0].nom} : ${gain} Chronos`; }
+      else if (deux) { gain = mise; texte = 'Une paire : mise rendue'; }
+      else texte = `${final.map((s) => s.nom).join(' · ')} : perdu`;
+      if (trois || deux) {
+        rouleaux.forEach((r, i) => { if (ids.filter((x) => x === ids[i]).length > 1) r.classList.add('gagnant'); });
+      }
+      etat.stats.slots.tours += 1;
+      etat.stats.slots.gains += gain - mise;
+      if (gain) gagner(gain, 'machine à sous quantique');
+      bip(gain > mise ? 990 : gain ? 600 : 220, 0.12);
+      sortie.textContent = texte + '.';
+      majSolde();
+      tenterMystere('Machine à sous quantique', trois && ids[0] === '2046' ? 1 : CHANCE_MYSTERE);
+      occupe.slots = false;
+    };
+    enSuspens.add(resoudre);
     sortie.textContent = 'Les rouleaux tournent…';
     if (!reduit()) {
       const anim = setInterval(() => rouleaux.forEach((r, i) => { if (!r.dataset.arret) afficherSymbole(r, SYMBOLES[Math.floor(Math.random() * SYMBOLES.length)]); }), 70);
@@ -229,28 +260,7 @@ export function pageCasino(main) {
       }
       clearInterval(anim); minuteurs.delete(anim);
     }
-    rouleaux.forEach((r, i) => { delete r.dataset.arret; afficherSymbole(r, final[i]); });
-    $('#machine').setAttribute('aria-label', `Rouleaux : ${final.map((s) => s.nom).join(', ')}`);
-
-    const ids = final.map((s) => s.id);
-    const trois = ids[0] === ids[1] && ids[1] === ids[2];
-    const deux = !trois && (ids[0] === ids[1] || ids[1] === ids[2] || ids[0] === ids[2]);
-    let gain = 0, texte;
-    if (trois && ids[0] === '2046') { gain = mise * 50; texte = `JACKPOT 2046 ! ${gain} Chronos`; }
-    else if (trois) { gain = mise * 8; texte = `Trois ${final[0].nom} : ${gain} Chronos`; }
-    else if (deux) { gain = mise; texte = 'Une paire : mise rendue'; }
-    else texte = `${final.map((s) => s.nom).join(' · ')} : perdu`;
-    if (trois || deux) {
-      rouleaux.forEach((r, i) => { if (ids.filter((x) => x === ids[i]).length > 1) r.classList.add('gagnant'); });
-    }
-    etat.stats.slots.tours += 1;
-    etat.stats.slots.gains += gain - mise;
-    if (gain) gagner(gain, 'machine à sous quantique');
-    bip(gain > mise ? 990 : gain ? 600 : 220, 0.12);
-    sortie.textContent = texte + '.';
-    majSolde();
-    tenterMystere('Machine à sous quantique', trois && ids[0] === '2046' ? 1 : CHANCE_MYSTERE);
-    occupe.slots = false;
+    if (enSuspens.delete(resoudre)) resoudre();
   });
 
   // ---------- Le 21 de 2046 ----------
@@ -362,5 +372,18 @@ export function pageCasino(main) {
 
   afficherCoffre();
   afficherProba();
-  return () => { minuteurs.forEach(clearInterval); };
+  return () => {
+    minuteurs.forEach(clearInterval);
+    // on quitte la page : les parties en cours sont réglées tout de suite (la mise n'est jamais perdue sans résultat)
+    for (const resoudre of [...enSuspens]) { enSuspens.delete(resoudre); resoudre(); }
+    if (partie21) {
+      // main de 21 abandonnée : la moitié de la mise est rendue, comme un « abandon » au blackjack
+      const rendu = Math.floor(partie21.mise / 2);
+      etat.stats.blackjack.mains += 1;
+      etat.stats.blackjack.gains += rendu - partie21.mise;
+      if (rendu) gagner(rendu, 'main de 21 abandonnée');
+      sauver();
+      partie21 = null;
+    }
+  };
 }

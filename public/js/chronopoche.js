@@ -150,7 +150,7 @@ export function montrerChronoPoche(conteneur) {
         <div class="poche-scotch" aria-hidden="true">réparé 2041</div>
         <div class="poche-ecran-cadre">
           <div class="poche-voyant" aria-hidden="true"><span class="led"></span> IA</div>
-          <div class="poche-ecran" id="ecran" aria-live="polite" tabindex="0" aria-label="Écran de la Chrono-Poche. Flèches pour naviguer, Entrée pour valider, Échap pour revenir."></div>
+          <div class="poche-ecran" id="ecran" aria-live="off" tabindex="0" aria-label="Écran de la Chrono-Poche. Flèches pour naviguer, Entrée pour valider, Échap pour revenir."></div>
           <p class="poche-legende" aria-hidden="true">MATRICE A POINTS · MODULE TEMPOREL v2.41</p>
         </div>
         <p class="poche-marque" aria-hidden="true">CHRONO<span>·</span>POCHE <em>IA</em></p>
@@ -261,6 +261,8 @@ Visiteurs connectés : ${t?.connectes ?? '--'}</div><div class="poche-pied">B RE
 
   function ecrireReponse(rep) {
     s.vue = 'reponse'; s.reponse = rep; s.affiche = '';
+    // l'écran se redessine toutes les 2 s (télémétrie) : on annonce la réponse une seule fois, à part
+    annoncer(rep.texte);
     clearInterval(frappe);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { s.affiche = rep.texte; rendre(); return; }
     frappe = setInterval(() => {
@@ -313,6 +315,10 @@ Visiteurs connectés : ${t?.connectes ?? '--'}</div><div class="poche-pied">B RE
       }
     }
     rendre();
+    // annonce courte pour les lecteurs d'écran (l'écran lui-même n'est pas une zone « live »)
+    if (s.vue === 'fiche' && s.fiche) annoncer(`${s.fiche.nom}, ${s.fiche.annee}. ${s.fiche.texte} ${etatObjet(s.fiche)}`);
+    else if (s.vue === 'scanner' || s.vue === 'appareil') annoncer(ecran.textContent.replace(/\s+/g, ' ').slice(0, 400));
+    else { const actif = ecran.querySelector('.poche-ligne.actif'); if (actif) annoncer(actif.textContent.replace('▶', '').trim()); }
   }
 
   conteneur.querySelectorAll('[data-touche]').forEach((b) => b.addEventListener('click', () => appuyer(b.dataset.touche)));

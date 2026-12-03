@@ -21,7 +21,7 @@ Les objets datés avant 2026 sont des réussites réelles ; les suivants sont de
 | n°1 All in sur l'expérience utilisateur (CGI) | Le **Casino du Temps**, néon rétro-futuriste : Roue des Inventions, Machine à sous quantique, le 21 de 2046 (blackjack). Chaque partie a 1 chance sur 25 de libérer une **mémoire mystère** (6 souvenirs introuvables ailleurs, rangés dans le Coffre). Salon des probabilités, page 404 « Rien ne va plus » | `public/js/casino.js` |
 | n°3 Casse-site (Capgemini) | **Le Mur de l'Oubli** : les briques sont des problèmes du monde (CO₂, soif, épidémie…), chaque brique cassée révèle l'invention qui y répond. Briques Eurêka, dorée et bug temporel | `public/js/cassebriques.js` |
 | n°6 Ctrl+Alt+Lab (myDiL Lille) | **La Chrono-Poche**, assistante du plan : une console portable de 1989 usée, rafistolée en 2041 avec une IA de poche, une antenne et un scanner temporel. À débloquer (40 Chronos). Son IA répond aux questions sur tous les objets du musée, et sa télémétrie (batterie, signal, température, scanner des salles) arrive en direct du serveur : c'est son jumeau numérique | `public/js/chronopoche.js`, `server.js` (`/api/chrono-poche/*`) |
-| n°11 Dédale emagresal of ze night (Lasergame-Evolution) | **Le Couloir du Temps** : labyrinthe contre la montre, une porte = une année, effets qui changent à chaque passage, tir sur les murs fissurés, combo secret, classement serveur | `public/js/dedale.js`, `server.js` (`/api/scores`) |
+| n°11 Dédale emagresal of ze night (Lasergame-Evolution) | **Le Couloir du Temps** : labyrinthe contre la montre dans le **brouillard de mémoire** (on ne voit que les cases proches, ce qu'on a vu s'efface en 15 s), une porte = une année, effets qui changent à chaque passage, tir sur les murs fissurés, combo secret, scanner temporel de la Chrono-Poche, commandes tactiles, classement serveur | `public/js/dedale.js`, `server.js` (`/api/scores`) |
 | n°24 Le pingouin prend la page ! (Kernel Panic Systems) | **Pingu, gardien de nuit** : dans chaque salle, il saute sur les vrais éléments HTML de la page (titres, paragraphes, cartels ; les boutons sont des ressorts) pour rattraper les fragments de mémoire | `public/js/pingu.js` |
 
 ## Lancer le projet
@@ -57,10 +57,17 @@ Exemple de message de la Chrono-Poche :
   "scanner": { "numerique": 41, "vivant": 77, "cosmos": 25, "energie": 58 }, "signalLePlusFort": "vivant", "connectes": 3 }
 ```
 
+## Direction artistique
+
+« Un musée classique, fait à la main, envahi par le futur » : papier et encre, lettre d'accueil manuscrite, notes du conservateur sur post-it,
+étiquettes de prix écrites à la main, objets posés sur des socles éclairés dans des vitrines. Chaque salle a son ambiance (mur et motif) :
+circuits pour le Numérique, cellules pour le Vivant, ciel étoilé pour le Cosmos, rayons de soleil pour l'Énergie.
+Le futur arrive par touches : le casino néon au sous-sol et la Chrono-Poche rafistolée.
+
 ## Accessibilité
 
 - **Visite libre** (case en haut de page) : tout le musée est visible sans jouer.
-- Tous les jeux se jouent au clavier (flèches, Z Q S D ou W A S D, Espace), Pingu a aussi des boutons tactiles.
+- Tous les jeux se jouent au clavier (flèches, Z Q S D ou W A S D, Espace) ; Pingu et le labyrinthe ont aussi des boutons tactiles. Le brouillard du labyrinthe peut être désactivé.
 - Aucun clignotement, sons désactivés par défaut, animations réduites si le système le demande (`prefers-reduced-motion`).
 - L'information ne passe jamais par la couleur seule (symboles et textes sur les briques, alertes en toutes lettres).
 - Zone `aria-live` pour annoncer les gains, alertes et résultats aux lecteurs d'écran ; lien d'évitement ; contrastes élevés.

@@ -19,7 +19,8 @@ function charger() {
     const brut = localStorage.getItem(CLE);
     if (!brut) return structuredClone(DEFAUT);
     const lu = JSON.parse(brut);
-    return { ...structuredClone(DEFAUT), ...lu, stats: { ...DEFAUT.stats, ...(lu.stats || {}) } };
+    // copie profonde : sinon les statistiques partagent des objets avec DEFAUT et « Recommencer » ne remet pas tout à zéro
+    return { ...structuredClone(DEFAUT), ...lu, stats: { ...structuredClone(DEFAUT.stats), ...(lu.stats || {}) } };
   } catch {
     return structuredClone(DEFAUT);
   }

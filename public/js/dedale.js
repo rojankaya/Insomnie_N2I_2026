@@ -3,7 +3,7 @@
 // Les portes ont des effets qui changent à chaque passage, leur apparence ne dit rien de leur effet,
 // une séquence secrète déclenche un bonus, et on peut tirer sur les murs fissurés pour gagner du temps.
 // Classement enregistré sur le serveur.
-import { etat, sauver, gagner } from './state.js';
+import { etat, sauver, gagner, possede } from './state.js';
 import { OBJETS } from './data.js';
 import { echapper, bip } from './util.js';
 
@@ -27,6 +27,9 @@ const COMBO = [2007, 2012, 2020];
 const C = 36;
 const LARG = CARTE[0].length * C, HAUT = CARTE.length * C;
 const DUREE = 90;
+const RAYON_VUE = 2.3;   // brouillard de mémoire : on ne voit que les cases proches
+const OUBLI = 15000;     // une case vue s'efface de la mémoire en 15 s
+const DUREE_SCAN = 3000; // le scanner de la Chrono-Poche révèle portes et murs fissurés 3 s
 
 const EFFETS = {
   bonus: { nom: 'Découverte majeure', texte: '+30 points' },
@@ -47,11 +50,25 @@ export function pageDedale(main) {
     <p>Votre mémoire est un labyrinthe. Trouvez la sortie vers 2046 avant la fin du chrono, en franchissant un maximum de portes.
     Attention : l'apparence d'une porte ne dit rien de son effet, et l'effet change à chaque passage.</p>
     <div class="zone-jeu">
-      <canvas id="dedale" width="${LARG}" height="${HAUT}" tabindex="0" role="img" aria-label="Labyrinthe vu de dessus. Flèches pour se déplacer, Espace pour tirer."></canvas>
+      <div class="jeu-colonne">
+        <canvas id="dedale" width="${LARG}" height="${HAUT}" tabindex="0" role="img" aria-label="Labyrinthe vu de dessus. Flèches pour se déplacer, Espace pour tirer, C pour scanner."></canvas>
+        <div class="croix-tactile" role="group" aria-label="Commandes tactiles">
+          <button type="button" data-cmd="haut" aria-label="Haut">↑</button>
+          <button type="button" data-cmd="gauche" aria-label="Gauche">←</button>
+          <button type="button" data-cmd="bas" aria-label="Bas">↓</button>
+          <button type="button" data-cmd="droite" aria-label="Droite">→</button>
+          <button type="button" data-cmd="tir" class="secondaire">Tir</button>
+          <button type="button" data-cmd="scan" class="secondaire">Scan</button>
+        </div>
+      </div>
       <div class="panneau">
         <p><strong>Temps :</strong> <span id="temps">${DUREE}</span> s · <strong>Points :</strong> <span id="points">0</span> · <strong>Tirs :</strong> <span id="tirs">5</span></p>
         <p id="effets" class="note"></p>
         <button type="button" id="jouer">Commencer</button>
+        <label class="bascule"><input type="checkbox" id="brouillard" checked> Brouillard de mémoire</label>
+        <p class="note">Vous ne voyez que les cases proches, et ce que vous avez vu s'efface de votre mémoire au bout de 15 secondes.
+        Décochez la case pour jouer avec tout le labyrinthe visible.</p>
+        <p><button type="button" class="secondaire" id="scanner">Scanner temporel (C)</button> <span id="scans" class="note"></span></p>
         <p class="note">Flèches (ou Z Q S D / W A S D) : se déplacer · Espace : tirer dans la direction du regard.
         Un mur fissuré (hachuré) se détruit, un mur plein vous fait perdre 3 secondes. Une suite d'années secrète rapporte gros…</p>
         <div id="porte" aria-live="polite"></div>
@@ -65,6 +82,7 @@ export function pageDedale(main) {
   const ctx = canvas.getContext('2d');
   const el = (s) => main.querySelector(s);
   let grille, joueur, regard, points, tirs, tempsRestant, enCours, fini, portes, franchies, sequence, effetsActifs, tir, minuteur, raf;
+  let vu, scans, scanJusqua;
 
   function initialiser() {
     grille = CARTE.map((l) => l.split(''));
@@ -81,6 +99,9 @@ export function pageDedale(main) {
       }
     }));
     regard = { dx: 1, dy: 0 };
+    vu = grille.map((l) => l.map(() => 0));
+    scans = possede('chrono-poche') || etat.visiteLibre ? 3 : 0;
+    scanJusqua = 0;
     points = 0; tirs = 5; tempsRestant = DUREE; enCours = false; fini = false;
     franchies = new Set(); sequence = []; effetsActifs = { inverse: 0, pointsInverses: 0 }; tir = null;
     el('#porte').innerHTML = ''; el('#fin').innerHTML = '';
@@ -88,6 +109,7 @@ export function pageDedale(main) {
   }
 
   function majHud() {
+    if (el('#scanner')) majScanner();
     el('#temps').textContent = Math.ceil(tempsRestant);
     el('#points').textContent = points;
     el('#tirs').textContent = tirs;
@@ -241,11 +263,58 @@ export function pageDedale(main) {
     ctx.beginPath(); ctx.arc(joueur.x * C + C / 2, joueur.y * C + C / 2, C / 3, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#0d1424';
     ctx.beginPath(); ctx.arc(joueur.x * C + C / 2 + regard.dx * 6, joueur.y * C + C / 2 + regard.dy * 6, 4, 0, Math.PI * 2); ctx.fill();
+    dessinerBrouillard();
     if (!enCours && !fini) {
       ctx.fillStyle = 'rgba(13,20,36,.75)'; ctx.fillRect(0, HAUT / 2 - 30, LARG, 60);
       ctx.fillStyle = '#f3f5fa'; ctx.font = '16px system-ui, sans-serif'; ctx.fillText('Appuyez sur « Commencer »', LARG / 2, HAUT / 2);
     }
     raf = requestAnimationFrame(dessiner);
+  }
+
+  // ---------- brouillard de mémoire ----------
+  function dessinerBrouillard() {
+    if (!el('#brouillard').checked || (!enCours && !fini)) return;
+    const maintenant = performance.now();
+    grille.forEach((l, y) => l.forEach((c, x) => {
+      if (Math.hypot(x - joueur.x, y - joueur.y) <= RAYON_VUE) vu[y][x] = maintenant;
+    }));
+    grille.forEach((l, y) => l.forEach((c, x) => {
+      const age = maintenant - vu[y][x];
+      let opacite;
+      if (age < 50) opacite = 0;                                  // visible maintenant
+      else if (vu[y][x]) opacite = Math.min(0.93, 0.4 + (age / OUBLI) * 0.53); // souvenir qui s'efface
+      else opacite = 0.96;                                         // jamais vu
+      if (opacite) { ctx.fillStyle = `rgba(6, 9, 18, ${opacite})`; ctx.fillRect(x * C, y * C, C, C); }
+    }));
+    const scanActif = maintenant < scanJusqua;
+    grille.forEach((l, y) => l.forEach((c, x) => {
+      // la sortie 2046 brille toujours un peu à travers le brouillard : on sait où aller
+      if (c === 'S') { ctx.strokeStyle = 'rgba(110, 231, 168, .75)'; ctx.lineWidth = 2; ctx.strokeRect(x * C + 4, y * C + 4, C - 8, C - 8); }
+      if (scanActif && (c === 'D' || c === '%')) {
+        ctx.setLineDash([4, 3]); ctx.strokeStyle = c === 'D' ? '#7bdff2' : '#ffd166'; ctx.lineWidth = 2;
+        ctx.strokeRect(x * C + 3, y * C + 3, C - 6, C - 6); ctx.setLineDash([]);
+        if (c === 'D') { ctx.fillStyle = '#7bdff2'; ctx.font = '600 11px system-ui, sans-serif'; ctx.fillText(String(portes[`${x},${y}`].annee), x * C + C / 2, y * C + C / 2); }
+      }
+    }));
+    // le joueur reste visible par-dessus le brouillard
+    ctx.fillStyle = effetsActifs.inverse > 0 ? '#ff8a8a' : '#ffd166';
+    ctx.beginPath(); ctx.arc(joueur.x * C + C / 2, joueur.y * C + C / 2, C / 3, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function majScanner() {
+    const b = el('#scanner');
+    const dispo = possede('chrono-poche') || etat.visiteLibre;
+    b.disabled = !enCours || scans <= 0;
+    el('#scans').textContent = dispo ? `${scans} scan${scans > 1 ? 's' : ''} restant${scans > 1 ? 's' : ''}` : 'Achetez la Chrono-Poche pour scanner.';
+  }
+
+  function scanner() {
+    if (!enCours || scans <= 0) return;
+    scans -= 1;
+    scanJusqua = performance.now() + DUREE_SCAN;
+    bip(1300, 0.1);
+    el('#porte').innerHTML = '<p class="succes">Scanner temporel : portes et murs fissurés révélés 3 secondes.</p>';
+    majScanner();
   }
 
   const clavier = (e) => {
@@ -256,9 +325,22 @@ export function pageDedale(main) {
     const d = dirs[k] || dirs[k.toLowerCase?.()];
     if (d) { e.preventDefault(); deplacer(d[0], d[1]); }
     if (k === ' ') { e.preventDefault(); tirer(); }
+    if (k === 'c' || k === 'C') { e.preventDefault(); scanner(); }
   };
   document.addEventListener('keydown', clavier);
   el('#jouer').addEventListener('click', demarrer);
+  el('#scanner').addEventListener('click', () => { scanner(); canvas.focus(); });
+  // commandes tactiles (téléphone, tablette) : le labyrinthe était injouable sans clavier
+  main.querySelectorAll('[data-cmd]').forEach((b) => b.addEventListener('click', () => {
+    const cmd = b.dataset.cmd;
+    if (!enCours) return;
+    if (cmd === 'haut') deplacer(0, -1);
+    if (cmd === 'bas') deplacer(0, 1);
+    if (cmd === 'gauche') deplacer(-1, 0);
+    if (cmd === 'droite') deplacer(1, 0);
+    if (cmd === 'tir') tirer();
+    if (cmd === 'scan') scanner();
+  }));
 
   function afficherClassement(liste) {
     el('#classement').innerHTML = liste.length ? `<table><thead><tr><th>#</th><th>Pseudo</th><th class="nombre">Score</th></tr></thead>

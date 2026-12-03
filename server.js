@@ -38,7 +38,7 @@ function lireCorps(req, limite = 10_000) {
     const morceaux = [];
     req.on('data', (c) => {
       taille += c.length;
-      if (taille > limite) { reject(new Error('trop gros')); req.destroy(); return; }
+      if (taille > limite) { reject(new Error('trop gros')); req.removeAllListeners('data'); req.resume(); return; }
       morceaux.push(c);
     });
     req.on('end', () => {
@@ -138,14 +138,22 @@ function streamAppareil(req, res) {
 
 // ---------- fichiers statiques ----------
 function servirStatique(req, res, cheminUrl) {
-  let rel = decodeURIComponent(cheminUrl);
+  let rel;
+  // une adresse mal encodée (ex. /%E0%A4%A) faisait planter tout le serveur
+  try { rel = decodeURIComponent(cheminUrl); } catch { return page404(res); }
+  if (rel.includes('\0')) return page404(res);
   if (rel.endsWith('/')) rel += 'index.html';
   const fichier = path.normalize(path.join(PUBLIC, rel));
-  if (!fichier.startsWith(PUBLIC)) return page404(res);
+  // le fichier doit être DANS public/ (et pas dans un dossier voisin nommé public-xxx)
+  if (!fichier.startsWith(PUBLIC + path.sep)) return page404(res);
   fs.readFile(fichier, (err, contenu) => {
     if (err) return page404(res);
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(fichier)] || 'application/octet-stream' });
-    res.end(contenu);
+    const ext = path.extname(fichier);
+    res.writeHead(200, {
+      'Content-Type': MIME[ext] || 'application/octet-stream',
+      'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=300',
+    });
+    res.end(req.method === 'HEAD' ? undefined : contenu);
   });
 }
 
@@ -156,9 +164,27 @@ function page404(res) {
   });
 }
 
-const serveur = http.createServer((req, res) => {
-  const url = new URL(req.url, 'http://localhost');
+// limite anti-spam : 10 scores par minute et par adresse IP
+const envois = new Map();
+function tropDEnvois(req) {
+  const ip = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.socket.remoteAddress || '?';
+  const maintenant = Date.now();
+  const recents = (envois.get(ip) || []).filter((t) => maintenant - t < 60_000);
+  recents.push(maintenant);
+  envois.set(ip, recents);
+  if (envois.size > 5000) envois.clear();
+  return recents.length > 10;
+}
+
+function routeur(req, res) {
+  // en-têtes de sécurité de base
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'same-origin');
+  let url;
+  try { url = new URL(req.url, 'http://localhost'); } catch { return envoyerJSON(res, 400, { erreur: 'Adresse invalide' }); }
   const p = url.pathname;
+  if (p === '/api/scores' && req.method === 'POST' && tropDEnvois(req)) return envoyerJSON(res, 429, { erreur: 'Trop de scores envoyés, réessayez dans une minute' });
   if (p === '/api/scores' && req.method === 'GET') return envoyerJSON(res, 200, { classement: lireScores().slice(0, 10) });
   if (p === '/api/scores' && req.method === 'POST') return postScore(req, res);
   if (p === '/api/chrono-poche/stream' && req.method === 'GET') return streamAppareil(req, res);
@@ -166,7 +192,26 @@ const serveur = http.createServer((req, res) => {
   if (p.startsWith('/api/')) return envoyerJSON(res, 404, { erreur: 'Route inconnue' });
   if (req.method !== 'GET' && req.method !== 'HEAD') return envoyerJSON(res, 405, { erreur: 'Méthode non autorisée' });
   servirStatique(req, res, p);
+}
+
+const serveur = http.createServer((req, res) => {
+  try {
+    const r = routeur(req, res);
+    if (r && typeof r.catch === 'function') r.catch((e) => erreurInterne(res, e));
+  } catch (e) {
+    erreurInterne(res, e);
+  }
 });
+
+function erreurInterne(res, e) {
+  console.error('Erreur interne :', e);
+  if (!res.headersSent) envoyerJSON(res, 500, { erreur: 'Erreur interne' });
+  else res.end();
+}
+
+// filet de sécurité : une erreur imprévue est journalisée au lieu d'arrêter le musée en pleine nuit
+process.on('uncaughtException', (e) => console.error('Erreur non rattrapée :', e));
+process.on('unhandledRejection', (e) => console.error('Promesse rejetée :', e));
 
 serveur.listen(PORT, () => {
   console.log(`Musée des Souvenirs du Futur : http://localhost:${PORT}`);

@@ -165,7 +165,9 @@ export function pageCasseBriques(main) {
 
   function dessiner() {
     ctx.clearRect(0, 0, W, H);
-    ctx.font = '600 12px system-ui, sans-serif';
+    // sur un petit écran le canvas est réduit : on grossit le texte pour qu'il reste lisible
+    const echelle = canvas.clientWidth ? canvas.clientWidth / W : 1;
+    const taille = Math.round(Math.min(22, Math.max(12, 12 / echelle)));
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const b of briques) {
       if (!b.vie) continue;
@@ -174,7 +176,7 @@ export function pageCasseBriques(main) {
       ctx.fillRect(b.x, b.y, BW, BH);
       ctx.fillStyle = b.type === 'normal' ? '#f3f5fa' : '#111';
       const prefixe = b.type === 'or' ? '★ ' : b.type === 'eureka' ? '✦ ' : b.type === 'bug' ? '⚠ ' : '';
-      ctx.fillText(prefixe + b.p.mot, b.x + BW / 2, b.y + BH / 2 + 1);
+      ctx.fillText(ajuster(prefixe + b.p.mot, BW - 4, taille), b.x + BW / 2, b.y + BH / 2 + 1);
     }
     ctx.fillStyle = effets.inverse > 0 ? '#ff8a8a' : '#7bdff2';
     ctx.fillRect(raquette.x, raquette.y, raquette.w, raquette.h);
@@ -183,6 +185,16 @@ export function pageCasseBriques(main) {
       ctx.fillStyle = '#b8c2d9'; ctx.font = '15px system-ui, sans-serif';
       ctx.fillText(fini ? 'Espace pour rejouer' : pause ? 'Pause' : 'Espace pour lancer', W / 2, H - 70);
     }
+  }
+
+  // réduit la police puis coupe le mot avec « … » s'il dépasse de la brique
+  function ajuster(texte, largeurMax, taille) {
+    let t = taille;
+    ctx.font = `700 ${t}px system-ui, sans-serif`;
+    while (ctx.measureText(texte).width > largeurMax && t > Math.max(10, taille * 0.75)) { t -= 1; ctx.font = `700 ${t}px system-ui, sans-serif`; }
+    let mot = texte;
+    while (ctx.measureText(mot).width > largeurMax && mot.length > 2) mot = mot.slice(0, -2) + '…';
+    return mot;
   }
 
   function boucle(t) {
@@ -205,7 +217,8 @@ export function pageCasseBriques(main) {
   };
   const souris = (e) => {
     const r = canvas.getBoundingClientRect();
-    const x = ((e.clientX - r.left) / r.width) * W;
+    // le canvas a un cadre (bordure) : on mesure à l'intérieur du cadre
+    const x = ((e.clientX - r.left - canvas.clientLeft) / (canvas.clientWidth || r.width)) * W;
     raquette.x = Math.max(0, Math.min(W - raquette.w, x - raquette.w / 2));
   };
   document.addEventListener('keydown', bas);
