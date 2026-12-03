@@ -244,129 +244,122 @@ th, td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid var(--
 th { color: var(--encre-2); font-weight: 600; font-family: var(--titre); }
 td.nombre, th.nombre { text-align: right; font-variant-numeric: tabular-nums; }
 
-/* ---------- casino du futur ---------- */
-.casino {
-  --neon-cyan: #2ef2ff; --neon-rose: #ff4fd8; --neon-or: #ffd166;
-  position: relative; overflow: hidden; border-radius: 20px; padding: 1.5rem clamp(1rem, 3vw, 2rem) 2rem;
-  border: 1px solid #3b2a6e;
-  background:
-    radial-gradient(circle at 15% 0%, rgba(255, 79, 216, .22), transparent 45%),
-    radial-gradient(circle at 85% 5%, rgba(46, 242, 255, .18), transparent 40%),
-    linear-gradient(#0a0618, #0d1424 70%);
+/* ---------- Casino : le salon de jeux du sous-sol (tapis vert, bois et cartes à jouer) ---------- */
+.casino-entete {
+  position: relative; text-align: center; padding: 1.6rem 1.2rem 1.3rem;
+  background: var(--grain), var(--papier-2); border: 1px solid var(--bord);
+  box-shadow: inset 0 0 0 6px var(--papier-2), inset 0 0 0 7px var(--bord), 0 14px 24px -18px rgba(60, 40, 20, .6);
 }
-/* sol quadrillé en perspective, façon néon rétro-futuriste */
-.casino::before {
-  content: ''; position: absolute; left: -20%; right: -20%; bottom: 0; height: 320px; pointer-events: none; opacity: .45;
-  background-image: linear-gradient(rgba(46, 242, 255, .35) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 79, 216, .35) 1px, transparent 1px);
-  background-size: 48px 48px; transform: perspective(320px) rotateX(62deg); transform-origin: bottom;
-  -webkit-mask-image: linear-gradient(transparent, #000 70%); mask-image: linear-gradient(transparent, #000 70%);
-}
-.casino > * { position: relative; z-index: 1; }
-.casino-entete { text-align: center; }
 .casino-entete p { margin-left: auto; margin-right: auto; }
-.casino-sur { text-transform: uppercase; letter-spacing: .25em; font-size: .8rem; color: var(--neon-cyan); margin: 0; }
-.neon {
-  font-size: clamp(2.2rem, 6vw, 3.6rem); margin: .3rem 0 .6rem; text-transform: uppercase; letter-spacing: .12em; color: #fff;
-  text-shadow: 0 0 4px #fff, 0 0 12px var(--neon-rose), 0 0 28px var(--neon-rose), 0 0 48px rgba(255, 79, 216, .55);
-}
-.casino-reserve { font-size: 1.2rem; }
-.casino-reserve strong { color: var(--neon-or); text-shadow: 0 0 10px rgba(255, 209, 102, .7); }
-.titre-neon { color: var(--neon-cyan); text-transform: uppercase; letter-spacing: .08em; text-shadow: 0 0 12px rgba(46, 242, 255, .7); }
+.casino-entete h1 { margin: .2rem 0 .6rem; }
+.casino-sur { margin: 0; font-variant: small-caps; letter-spacing: .18em; color: var(--terre-fonce); font-weight: 700; }
+.casino-sur::before, .casino-sur::after { content: '✦'; margin: 0 .6em; font-size: .7em; vertical-align: middle; color: var(--or); }
+.casino-reserve { font-size: 1.1rem; }
+.casino-reserve strong { font-family: var(--titre); font-size: 1.35rem; color: var(--or); }
 
-.tables { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: 1.5rem; }
-.table-jeu {
-  background: rgba(14, 10, 38, .88); border: 1px solid var(--neon-cyan); border-radius: 18px; padding: 1.1rem 1.2rem;
-  box-shadow: 0 0 18px rgba(46, 242, 255, .25), inset 0 0 28px rgba(46, 242, 255, .08);
-}
-.table-jeu.rose { border-color: var(--neon-rose); box-shadow: 0 0 18px rgba(255, 79, 216, .25), inset 0 0 28px rgba(255, 79, 216, .08); }
-.table-jeu h2 { margin: 0 0 .5rem; color: var(--neon-cyan); text-transform: uppercase; letter-spacing: .08em; font-size: 1.15rem; text-shadow: 0 0 10px rgba(46, 242, 255, .7); }
-.table-jeu.rose h2 { color: #ff9be9; text-shadow: 0 0 10px rgba(255, 79, 216, .8); }
-.table-jeu .resultat { min-height: 1.5em; font-weight: 700; color: var(--neon-or); margin: 0; }
-.table-jeu button { box-shadow: 0 0 14px rgba(255, 209, 102, .45); }
-.table-jeu button.secondaire { box-shadow: none; }
+.tables { display: grid; gap: 1.4rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1.5rem; }
+@media (max-width: 760px) { .tables { grid-template-columns: 1fr; } }
+.table-jeu .panneau { flex: none; } /* sinon le formulaire prend 260 px de haut dans la colonne */
+.table-jeu { display: flex; flex-direction: column; gap: .8rem; background: var(--papier-2); border: 1px solid var(--bord); border-radius: var(--rayon); padding: 1.1rem 1.2rem 1.3rem; box-shadow: 0 10px 20px -16px rgba(60, 40, 20, .6); }
+.table-large { grid-column: 1 / -1; }
+.table-jeu h2 { margin: 0; }
+.table-jeu .note { margin: 0; }
+.table-jeu .resultat { min-height: 1.5em; font-weight: 700; color: var(--terre-fonce); margin: 0; }
+.panneau-ligne { flex-direction: row; flex-wrap: wrap; align-items: flex-end; gap: .8rem 1.2rem; }
+.panneau-ligne .resultat { flex-basis: 100%; }
 
-/* roue */
-.roue-zone { position: relative; width: 250px; height: 250px; margin: .5rem auto 1rem; }
-.roue-disque {
-  width: 100%; height: 100%; border-radius: 50%; position: relative;
-  background: conic-gradient(#1d2b7a 0 72deg, #5a1a7a 72deg 144deg, #155f73 144deg 216deg, #7a1a55 216deg 288deg, #0f6b45 288deg 360deg);
-  border: 4px solid var(--neon-cyan); box-shadow: 0 0 22px rgba(46, 242, 255, .6), inset 0 0 30px rgba(0, 0, 0, .6);
-  transition: transform 3s cubic-bezier(.15, .7, .2, 1);
+/* le tapis vert, bordé de bois */
+.tapis {
+  position: relative; padding: 1rem; border-radius: 14px; color: #f6efe2;
+  background: radial-gradient(ellipse at 50% 25%, #3d7663, #2f5d50 70%);
+  border: 8px solid #5b4330; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .08), inset 0 10px 28px rgba(0, 0, 0, .28), 0 0 0 2px #3c2b1e;
 }
-.roue-disque span { position: absolute; left: 50%; top: 50%; width: 100px; margin: -.6em 0 0 -50px; text-align: center; font-weight: 800; font-size: .82rem; color: #fff; text-shadow: 0 1px 3px #000; }
-.roue-disque::after {
-  content: '⧗'; position: absolute; inset: 38%; border-radius: 50%; background: #0a0618; border: 3px solid var(--neon-or);
-  display: grid; place-items: center; color: var(--neon-or); font-size: 1.5rem; box-shadow: 0 0 14px rgba(255, 209, 102, .6);
+
+/* la frise-roulette : des fiches d'époque qui défilent sous une aiguille fixe */
+.frise { position: relative; overflow: hidden; height: 116px; }
+.frise::before, .frise::after { content: ''; position: absolute; top: 0; bottom: 0; width: 70px; z-index: 2; pointer-events: none; }
+.frise::before { left: 0; background: linear-gradient(90deg, #2f5d50, transparent); }
+.frise::after { right: 0; background: linear-gradient(-90deg, #2f5d50, transparent); }
+.frise-piste { display: flex; height: 100%; will-change: transform; }
+.case-frise { flex: 0 0 150px; padding: 8px 6px; display: flex; }
+.case-frise > div {
+  flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .2rem; text-align: center;
+  background: var(--papier-2); color: var(--encre); border-radius: 4px; border-top: 7px solid var(--teinte, var(--terre));
+  box-shadow: 0 5px 8px rgba(0, 0, 0, .28);
 }
-.pointeur {
-  position: absolute; top: -10px; left: 50%; transform: translateX(-50%); z-index: 2; width: 0; height: 0;
-  border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 26px solid var(--neon-or);
-  filter: drop-shadow(0 0 6px var(--neon-or));
-}
+.case-frise strong { font-family: var(--titre); font-size: 1.15rem; line-height: 1.1; }
+.case-frise small { color: var(--encre-2); font-size: .8rem; }
+.case-frise.rien > div { --teinte: #8a7f72; background: repeating-linear-gradient(45deg, #f4ead7 0 7px, #e8dbc2 7px 14px); color: var(--encre-2); }
+.case-frise.rendu { --teinte: #1d5c66; }
+.case-frise.double { --teinte: #2e6b45; }
+.case-frise.x5 { --teinte: #b9822a; }
+.case-frise.x5 strong { font-size: 1.5rem; }
+.case-frise.mystere > div { --teinte: #8e1f1f; background: var(--papier-2); box-shadow: inset 0 0 0 2px #c9b07a, 0 5px 8px rgba(0, 0, 0, .28); }
+.case-frise.mystere strong::before { content: '⧗ '; color: #8e1f1f; }
+.case-frise.gagnante > div { box-shadow: 0 0 0 4px #f3d58a, 0 5px 10px rgba(0, 0, 0, .35); }
+.frise-aiguille { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; opacity: .9; background: #f3d58a; z-index: 3; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
+.frise-aiguille::before, .frise-aiguille::after { content: ''; position: absolute; left: 50%; transform: translateX(-50%); border: 9px solid transparent; }
+.frise-aiguille::before { top: 0; border-top-color: #f3d58a; }
+.frise-aiguille::after { bottom: 0; border-bottom-color: #f3d58a; }
+
 .choix-epoque { display: flex; flex-wrap: wrap; gap: .5rem; border: none; padding: 0; margin: 0; }
-.choix-epoque legend { margin-bottom: .4rem; }
-.choix-epoque label { flex-direction: row; align-items: center; border: 1px solid rgba(46, 242, 255, .5); border-radius: 8px; padding: .35rem .6rem; cursor: pointer; }
-.choix-epoque input { accent-color: var(--neon-or); }
+.choix-epoque legend { margin-bottom: .4rem; font-weight: 700; }
+.choix-epoque label { flex-direction: row; align-items: center; gap: .35rem; border: 2px solid var(--encre); border-radius: var(--bord-main); padding: .35rem .7rem; cursor: pointer; background: var(--papier-2); }
+.choix-epoque label:has(input:checked) { background: var(--encre); color: var(--papier-2); }
+.choix-epoque input { accent-color: var(--terre); }
 
-/* machine à sous */
-.machine {
-  display: flex; gap: .6rem; justify-content: center; padding: 1rem; margin: .5rem 0 1rem; border-radius: 16px;
-  background: linear-gradient(#1a0f3a, #0a0618); border: 2px solid var(--neon-rose); box-shadow: 0 0 20px rgba(255, 79, 216, .35);
-}
+/* la machine à sous : trois rouleaux de papier qui tournent vraiment, et un levier */
+.tapis-machine { display: flex; align-items: center; justify-content: center; gap: .8rem; }
+.machine { display: flex; gap: .6rem; justify-content: center; padding: .5rem; border-radius: 10px; background: #3c2b1e; box-shadow: inset 0 3px 8px rgba(0, 0, 0, .5); }
 .rouleau {
-  width: 78px; height: 96px; border-radius: 10px; display: grid; place-items: center; font-size: 2.4rem; color: #fff;
-  background: linear-gradient(#07041a, #231662 50%, #07041a); border: 1px solid rgba(255, 255, 255, .25);
-  text-shadow: 0 0 10px var(--neon-cyan); font-variant-numeric: tabular-nums;
+  position: relative; width: 80px; height: 96px; overflow: hidden; border-radius: 6px;
+  background: linear-gradient(#cbbfa6, #fffaf0 28%, #fffaf0 72%, #cbbfa6);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25), 0 4px 8px rgba(0, 0, 0, .3);
 }
-.rouleau.petit { font-size: 1.25rem; font-weight: 800; color: var(--neon-or); text-shadow: 0 0 10px var(--neon-or); }
-.rouleau.gagnant { border: 2px solid var(--neon-or); box-shadow: 0 0 16px rgba(255, 209, 102, .7); }
+.rouleau::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(60, 43, 30, .3), transparent 26%, transparent 74%, rgba(60, 43, 30, .3)); }
+.bande { display: flex; flex-direction: column; will-change: transform; }
+.sym { height: 96px; flex: none; display: grid; place-items: center; font-family: var(--titre); font-size: 2.4rem; color: var(--encre); font-variant-numeric: tabular-nums; }
+.sym.petit { font-size: 1.2rem; font-weight: 800; color: var(--terre-fonce); }
+.rouleau.tourne .bande { filter: blur(1.4px); }
+.rouleau.gagnant { box-shadow: inset 0 0 0 3px #b9822a, 0 0 0 3px #f3d58a, 0 4px 8px rgba(0, 0, 0, .3); }
+.machine.victoire { animation: lueur 0.6s ease-in-out 3; }
+.machine.jackpot { animation: lueur 0.45s ease-in-out 8; }
+@keyframes lueur { 50% { box-shadow: inset 0 3px 8px rgba(0, 0, 0, .5), 0 0 0 4px #f3d58a, 0 0 26px 6px rgba(243, 213, 138, .7); } }
+.levier { position: relative; width: 12px; height: 92px; align-self: center; border-radius: 6px; transform-origin: 50% 100%; transition: transform .18s ease-in;
+  background: linear-gradient(90deg, #7d828c, #e8eaee, #7d828c); box-shadow: 0 2px 4px rgba(0, 0, 0, .4); }
+.levier::after { content: ''; position: absolute; bottom: -8px; left: 50%; width: 30px; height: 14px; transform: translateX(-50%); border-radius: 4px; background: #3c2b1e; }
+.levier .boule { position: absolute; top: -14px; left: 50%; width: 28px; height: 28px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle at 35% 35%, #d4683f, #8e2f12); box-shadow: 0 3px 5px rgba(0, 0, 0, .4); }
+.levier.tire { transform: scaleY(.4); transition-duration: .12s; }
+.levier.tire .boule { transform: translateX(-50%) scaleY(2.5); }
 
-/* 21 de 2046 */
-.main-titre { margin: .3rem 0; color: var(--texte-2); }
-.main-titre span { color: #fff; font-weight: 800; }
-.main-cartes { display: flex; gap: .45rem; flex-wrap: wrap; min-height: 90px; }
+/* le 21 : de vraies cartes à jouer sur le tapis */
+.main-titre { margin: .2rem 0 .4rem; color: #e6dcc6; }
+.main-titre span { color: #fffaf0; font-weight: 800; font-family: var(--titre); }
+.main-cartes { display: flex; gap: .45rem; flex-wrap: wrap; min-height: 88px; }
 .carte-holo {
-  width: 60px; height: 86px; border-radius: 9px; padding: .3rem .4rem; display: flex; flex-direction: column; justify-content: space-between;
-  font-weight: 800; color: #fff; border: 1px solid rgba(255, 255, 255, .55);
-  background: linear-gradient(135deg, rgba(46, 242, 255, .28), rgba(255, 79, 216, .28)); box-shadow: 0 0 10px rgba(46, 242, 255, .35);
+  width: 58px; height: 84px; border-radius: 6px; padding: .25rem .4rem; display: flex; flex-direction: column; justify-content: space-between;
+  font-family: var(--titre); font-weight: 700; font-size: 1.05rem; color: #1b1b1b; background: #fffdf7; border: 1px solid #cbbfa6;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, .3);
 }
-.carte-holo .couleur { align-self: flex-end; font-size: 1.4rem; }
-.carte-holo.rouge { color: #ffc2f1; }
-.carte-holo.cachee { justify-content: center; align-items: center; font-size: 1.6rem; color: var(--neon-or); background: repeating-linear-gradient(45deg, #2a1a5e 0 6px, #1a0f3a 6px 12px); }
+.carte-holo .couleur { align-self: flex-end; font-size: 1.45rem; line-height: 1; }
+.carte-holo.rouge { color: #a3262a; }
+.carte-holo.cachee { justify-content: center; align-items: center; color: #fffdf7; font-size: 1.3rem; border: 3px solid #fffdf7; background: repeating-linear-gradient(45deg, #a8431f 0 5px, #c2603a 5px 10px); }
 
-/* mémoires mystère */
+/* mémoire mystère : une lettre scellée */
 .revelation {
-  margin: 1.25rem auto 0; max-width: 640px; text-align: center; border: 2px solid var(--neon-or); border-radius: 18px; padding: 1.2rem 1.4rem;
-  background: linear-gradient(135deg, rgba(255, 209, 102, .16), rgba(255, 79, 216, .16)); box-shadow: 0 0 34px rgba(255, 209, 102, .4);
+  position: relative; margin: 1.6rem auto 0; max-width: 640px; text-align: center; padding: 1.6rem 1.5rem 1.2rem;
+  background: var(--grain), var(--papier-2); border: 1px solid var(--bord); box-shadow: 0 18px 30px -20px rgba(60, 40, 20, .75);
 }
+.revelation::before { content: '⧗'; position: absolute; top: -20px; left: 50%; transform: translateX(-50%); width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: #f6dcc8; background: radial-gradient(circle at 35% 35%, #c2413a, #8e1f1f); box-shadow: 0 3px 6px rgba(0, 0, 0, .35); }
 .revelation p { margin-left: auto; margin-right: auto; }
-.revelation .titre { letter-spacing: .18em; text-transform: uppercase; color: var(--neon-or); font-weight: 800; margin: 0; }
-.revelation .annee { font-size: 2rem; font-weight: 800; color: #fff; text-shadow: 0 0 12px var(--neon-rose); margin: .2rem 0; }
-.coffre .mystere { border-color: var(--neon-or); background: rgba(14, 10, 38, .9); box-shadow: 0 0 14px rgba(255, 209, 102, .2); }
-.coffre .mystere.verrouille { border-style: dashed; border-color: #5b4a8e; box-shadow: none; }
-.coffre .mystere.verrouille h3 { color: var(--texte-2); }
-.casino table { background: rgba(14, 10, 38, .85); }
+.revelation .titre { font-variant: small-caps; letter-spacing: .12em; color: var(--terre-fonce); font-weight: 700; margin: 0; }
+.revelation .annee { font-family: var(--titre); font-size: 2rem; font-weight: 700; color: var(--or); margin: .2rem 0; }
+.coffre .mystere { border-color: #c9b07a; }
+.coffre .mystere .annee { font-family: var(--titre); color: var(--or); font-weight: 700; }
+.coffre .mystere.verrouille { border-style: dashed; background: var(--papier); box-shadow: none; }
+.coffre .mystere.verrouille h3, .coffre .mystere.verrouille .annee { color: var(--encre-2); }
 .casino details { margin-top: .75rem; }
-.casino summary { cursor: pointer; color: var(--neon-cyan); }
-
-/* le casino est au sous-sol : il garde son ambiance néon sombre, avec ses propres couleurs */
-.casino {
-  --texte: #f3f5fa; --texte-2: #c9c3e6; --fond: #0d0a22; --fond-2: #16112f; --fond-3: #221a45; --bord: #3b2a6e;
-  --encre: #f3f5fa; --encre-2: #c9c3e6; --papier-2: #16112f; --or: #ffd166; --cyan: #2ef2ff;
-  color: var(--texte); font-family: system-ui, "Segoe UI", sans-serif;
-}
-.casino h1, .casino h2, .casino h3 { font-family: system-ui, "Segoe UI", sans-serif; background: none; }
-.casino a { color: #7ff6ff; }
-.casino button { background: var(--neon-or); color: #1a1300; border: 2px solid var(--neon-or); border-radius: 8px; box-shadow: 0 0 14px rgba(255, 209, 102, .45); }
-.casino button:hover { background: #ffe09a; color: #1a1300; }
-.casino button.secondaire { background: transparent; color: var(--neon-or); box-shadow: none; }
-.casino .carte { background: rgba(14, 10, 38, .9); color: var(--texte); border-color: #5b4a8e; transform: none; box-shadow: none; }
-.casino .carte p { color: var(--texte-2); }
-.casino .annee { color: var(--neon-or); font-weight: 700; }
-.casino input[type="number"] { background: #0d0a22; color: #fff; border: 1px solid #5b4a8e; border-radius: 8px; }
-.casino .note { color: var(--texte-2); }
-.casino th, .casino td { border-bottom-color: #3b2a6e; }
-.casino th { color: var(--texte-2); }
+.casino summary { cursor: pointer; color: var(--cyan); }
 
 /* ---------- Chrono-Poche : console portable usée, rafistolée en 2041 ---------- */
 .poche-zone { display: flex; flex-wrap: wrap; gap: 2rem; align-items: flex-start; margin-top: 1.5rem; }

@@ -61,11 +61,11 @@ function pagePlan(main) {
       <a class="carte" href="#/jeu/casse-briques"><h3>Le Mur de l'Oubli</h3><p>Casse-briques : chaque brique est un problème du monde, chaque brique cassée révèle une solution.</p></a>
       <a class="carte" href="#/jeu/dedale"><h3>Le Couloir du Temps</h3><p>Labyrinthe dans le brouillard de votre mémoire : chaque porte est une année entre 2006 et 2046.</p></a>
       <a class="carte" href="#/salle/numerique"><h3>Pingu, gardien de nuit</h3><p>Dans chaque salle, réveillez Pingu : il saute de balise en balise pour rattraper les souvenirs qui s'envolent.</p></a>
-      <a class="carte" href="#/casino"><h3>Le Casino du Temps</h3><p>Roue des Inventions, machine à sous quantique et 21 de 2046. Chaque partie peut débloquer une mémoire mystère.</p></a>
+      <a class="carte" href="#/casino"><h3>Le Casino du Temps</h3><p>Frise des Inventions, machine à sous quantique et 21 de 2046. La frise peut libérer une mémoire mystère.</p></a>
     </div>
 
     <h2 id="mysteres-titre"></h2>
-    <p>Ces souvenirs ne s'achètent pas. Ils se cachent dans les jeux du <a href="#/casino">Casino du Temps</a> : chaque partie a une petite chance d'en libérer un.</p>
+    <p>Ces souvenirs ne s'achètent pas. Ils se cachent dans la Frise des Inventions du <a href="#/casino">Casino du Temps</a> : chaque tour a 1 chance sur 20 d'en libérer un.</p>
 
     <div id="journal"></div>
   `;
@@ -214,7 +214,7 @@ function pageAPropos(main) {
     </ul>
     <h2>Défis relevés</h2>
     <ul>
-      <li>n°1 All in sur l'expérience utilisateur (CGI) : le Casino du Temps (roue, machine à sous, 21) et ses mémoires mystère.</li>
+      <li>n°1 All in sur l'expérience utilisateur (CGI) : le Casino du Temps (frise-roulette, machine à sous, 21) et ses mémoires mystère.</li>
       <li>n°3 Casse-site (Capgemini) : le Mur de l'Oubli.</li>
       <li>n°6 Ctrl+Alt+Lab (myDiL Lille) : la Chrono-Poche, assistante du plan : une console portable rafistolée avec une IA de poche, dont la télémétrie arrive en direct (jumeau numérique).</li>
       <li>n°11 Dédale emagresal of ze night (Lasergame-Evolution) : le Couloir du Temps.</li>

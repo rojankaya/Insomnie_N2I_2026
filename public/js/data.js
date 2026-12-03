@@ -90,7 +90,7 @@ export const MYSTERES = [
     texte: 'Le tout premier Chronos jamais frappé. Celui qui le possède, dit la légende, se souvient de tout.' },
 ];
 
-// Époques de la Roue des Inventions (défi n°1)
+// Époques de la Frise des Inventions (défi n°1)
 export const EPOQUES = [
   { id: 'e1', nom: '2006-2016', debut: 2006, fin: 2016 },
   { id: 'e2', nom: '2016-2026', debut: 2016, fin: 2026 },

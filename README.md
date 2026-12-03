@@ -8,7 +8,7 @@ Réponse au sujet national 2026 : un musée des réussites de l'Humanité entre 
 ## Le principe
 
 1. On joue aux mini-jeux pour gagner des **Chronos** (monnaie fictive, jamais d'argent réel).
-2. On peut les miser au **Casino du Temps**, où se cachent aussi des **mémoires mystère** rares.
+2. On peut les miser au **Casino du Temps**, dont la frise-roulette cache des **mémoires mystère** rares.
 3. On achète à la **boutique** les objets de ses souvenirs : inventions, découvertes, aventures humaines.
 4. Chaque objet acheté est **exposé dans sa salle** et restaure un souvenir. Quand les 4 salles ont retrouvé au moins un souvenir, la salle **Vision 2046** s'ouvre.
 
@@ -18,7 +18,7 @@ Les objets datés avant 2026 sont des réussites réelles ; les suivants sont de
 
 | Défi | Dans le musée | Fichier |
 | --- | --- | --- |
-| n°1 All in sur l'expérience utilisateur (CGI) | Le **Casino du Temps**, néon rétro-futuriste : Roue des Inventions, Machine à sous quantique, le 21 de 2046 (blackjack). Chaque partie a 1 chance sur 25 de libérer une **mémoire mystère** (6 souvenirs introuvables ailleurs, rangés dans le Coffre). Salon des probabilités, page 404 « Rien ne va plus » | `public/js/casino.js` |
+| n°1 All in sur l'expérience utilisateur (CGI) | Le **Casino du Temps**, salon de jeux du sous-sol (tapis vert, bois, cartes à jouer) : la **Frise des Inventions** (une roulette en forme de frise chronologique qui défile sous une aiguille : 10 Chronos le tour ; 60 % rien, 20 % mise rendue, 10 % double, 5 % ×5, 5 % **mémoire mystère**, seul moyen d'obtenir ces 6 souvenirs rares), la Machine à sous quantique et le 21 de 2046 (la banque tire jusqu'à égaler ou dépasser le joueur ; à égalité, la mise est rendue). Salon des probabilités, page 404 « Rien ne va plus » | `public/js/casino.js` |
 | n°3 Casse-site (Capgemini) | **Le Mur de l'Oubli** : les briques sont des problèmes du monde (CO₂, soif, épidémie…), chaque brique cassée révèle l'invention qui y répond. Briques Eurêka, dorée et bug temporel | `public/js/cassebriques.js` |
 | n°6 Ctrl+Alt+Lab (myDiL Lille) | **La Chrono-Poche**, assistante du plan : une console portable de 1989 usée, rafistolée en 2041 avec une IA de poche, une antenne et un scanner temporel. À débloquer (40 Chronos). Son IA répond aux questions sur tous les objets du musée, et sa télémétrie (batterie, signal, température, scanner des salles) arrive en direct du serveur : c'est son jumeau numérique | `public/js/chronopoche.js`, `server.js` (`/api/chrono-poche/*`) |
 | n°11 Dédale emagresal of ze night (Lasergame-Evolution) | **Le Couloir du Temps** : labyrinthe contre la montre dans le **brouillard de mémoire** (on ne voit que les cases proches, ce qu'on a vu s'efface en 15 s), une porte = une année, effets qui changent à chaque passage, tir sur les murs fissurés, combo secret, scanner temporel de la Chrono-Poche, commandes tactiles, classement serveur | `public/js/dedale.js`, `server.js` (`/api/scores`) |
@@ -62,7 +62,7 @@ Exemple de message de la Chrono-Poche :
 « Un musée classique, fait à la main, envahi par le futur » : papier et encre, lettre d'accueil manuscrite, notes du conservateur sur post-it,
 étiquettes de prix écrites à la main, objets posés sur des socles éclairés dans des vitrines. Chaque salle a son ambiance (mur et motif) :
 circuits pour le Numérique, cellules pour le Vivant, ciel étoilé pour le Cosmos, rayons de soleil pour l'Énergie.
-Le futur arrive par touches : le casino néon au sous-sol et la Chrono-Poche rafistolée.
+Le futur arrive par touches : la Chrono-Poche rafistolée, le scanner temporel, les mémoires mystère. Le casino du sous-sol reste dans le même esprit : tapis vert, bois et cartes à jouer.
 
 ## Accessibilité
 
