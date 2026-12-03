@@ -1,0 +1,13 @@
+{
+  "name": "insomnie-n2i-2026",
+  "version": "0.1.0",
+  "description": "Musée des Souvenirs du Futur — équipe Insomnie, Nuit de l'Info 2026",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

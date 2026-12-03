@@ -1,0 +1,173 @@
+// Musée des Souvenirs du Futur — serveur Node.js sans dépendance
+// Sert le site statique (dossier public/) et une petite API :
+//   GET  /api/scores            classement du labyrinthe (défi n°11)
+//   POST /api/scores            enregistrer un score {pseudo, score}
+//   GET  /api/chrono-poche/stream  télémétrie de l'assistant Chrono-Poche en direct (SSE, défi n°6)
+//   GET  /api/chrono-poche/etat    dernière télémétrie (secours si SSE indisponible)
+
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const PORT = Number(process.env.PORT) || 3000;
+const PUBLIC = path.join(__dirname, 'public');
+const DATA = path.join(__dirname, 'data');
+const SCORES_FILE = path.join(DATA, 'scores.json');
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
+  '.txt': 'text/plain; charset=utf-8',
+};
+
+// ---------- utilitaires ----------
+function envoyerJSON(res, code, obj) {
+  res.writeHead(code, { 'Content-Type': MIME['.json'], 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(obj));
+}
+
+function lireCorps(req, limite = 10_000) {
+  return new Promise((resolve, reject) => {
+    let taille = 0;
+    const morceaux = [];
+    req.on('data', (c) => {
+      taille += c.length;
+      if (taille > limite) { reject(new Error('trop gros')); req.destroy(); return; }
+      morceaux.push(c);
+    });
+    req.on('end', () => {
+      try { resolve(JSON.parse(Buffer.concat(morceaux).toString('utf8') || '{}')); }
+      catch (e) { reject(e); }
+    });
+    req.on('error', reject);
+  });
+}
+
+// ---------- classement du labyrinthe ----------
+function lireScores() {
+  try { return JSON.parse(fs.readFileSync(SCORES_FILE, 'utf8')); } catch { return []; }
+}
+function ecrireScores(scores) {
+  fs.mkdirSync(DATA, { recursive: true });
+  fs.writeFileSync(SCORES_FILE, JSON.stringify(scores, null, 2));
+}
+
+async function postScore(req, res) {
+  let corps;
+  try { corps = await lireCorps(req); } catch { return envoyerJSON(res, 400, { erreur: 'JSON invalide' }); }
+  const pseudo = String(corps.pseudo || '').replace(/[^\p{L}\p{N} _\-.]/gu, '').trim().slice(0, 20);
+  const score = Number(corps.score);
+  // Vérification minimale : un score impossible est refusé
+  if (!pseudo) return envoyerJSON(res, 400, { erreur: 'Pseudo manquant' });
+  if (!Number.isInteger(score) || score < 0 || score > 5000) return envoyerJSON(res, 400, { erreur: 'Score invalide' });
+  const scores = lireScores();
+  scores.push({ pseudo, score, date: new Date().toISOString() });
+  scores.sort((a, b) => b.score - a.score);
+  const top = scores.slice(0, 50);
+  ecrireScores(top);
+  envoyerJSON(res, 201, { classement: top.slice(0, 10) });
+}
+
+// ---------- Chrono-Poche : jumeau numérique de l'assistant (défi n°6) ----------
+// L'objet connecté imaginé : une vieille console portable retapée en 2041, avec une IA de poche
+// et un « scanner temporel » qui capte où se cachent les souvenirs du musée.
+// Le serveur simule sa télémétrie comme si elle venait de l'appareil, et la diffuse en direct (SSE).
+const SALLES_SCAN = ['numerique', 'vivant', 'cosmos', 'energie'];
+const clientsSSE = new Set();
+const appareil = {
+  batterie: 87,          // %
+  enCharge: false,
+  signal: -62,           // dBm
+  tempCpu: 39,           // °C
+  scanner: Object.fromEntries(SALLES_SCAN.map((s) => [s, 30 + Math.random() * 50])), // intensité du signal temporel, 0-100
+};
+
+function borne(v, min, max) { return Math.max(min, Math.min(max, v)); }
+function derive(v, pas, min, max) { return borne(v + (Math.random() - 0.5) * pas, min, max); }
+
+function tickAppareil() {
+  const a = appareil;
+  if (a.batterie < 15) a.enCharge = true;
+  if (a.batterie > 98) a.enCharge = false;
+  a.batterie = borne(a.batterie + (a.enCharge ? 1.5 : -0.08), 0, 100);
+  a.signal = derive(a.signal, 3, -90, -45);
+  a.tempCpu = derive(a.tempCpu + (40 + clientsSSE.size * 0.5 - a.tempCpu) * 0.05, 0.6, 32, 58);
+  for (const s of SALLES_SCAN) a.scanner[s] = derive(a.scanner[s], 9, 0, 100);
+}
+
+function telemetrie() {
+  const a = appareil;
+  const plusFort = SALLES_SCAN.reduce((m, s) => (a.scanner[s] > a.scanner[m] ? s : m), SALLES_SCAN[0]);
+  return {
+    id: 'chrono-poche-01',
+    t: new Date().toISOString(),
+    batterie: Math.round(a.batterie),
+    enCharge: a.enCharge,
+    signal: Math.round(a.signal),
+    tempCpu: +a.tempCpu.toFixed(1),
+    scanner: Object.fromEntries(SALLES_SCAN.map((s) => [s, Math.round(a.scanner[s])])),
+    signalLePlusFort: plusFort,
+    connectes: clientsSSE.size,
+  };
+}
+
+setInterval(() => {
+  tickAppareil();
+  const msg = `data: ${JSON.stringify(telemetrie())}\n\n`;
+  for (const res of clientsSSE) res.write(msg);
+}, 2000);
+
+function streamAppareil(req, res) {
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache',
+    Connection: 'keep-alive',
+    'X-Accel-Buffering': 'no',
+  });
+  res.write('retry: 3000\n\n');
+  res.write(`data: ${JSON.stringify(telemetrie())}\n\n`);
+  clientsSSE.add(res);
+  req.on('close', () => clientsSSE.delete(res));
+}
+
+// ---------- fichiers statiques ----------
+function servirStatique(req, res, cheminUrl) {
+  let rel = decodeURIComponent(cheminUrl);
+  if (rel.endsWith('/')) rel += 'index.html';
+  const fichier = path.normalize(path.join(PUBLIC, rel));
+  if (!fichier.startsWith(PUBLIC)) return page404(res);
+  fs.readFile(fichier, (err, contenu) => {
+    if (err) return page404(res);
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(fichier)] || 'application/octet-stream' });
+    res.end(contenu);
+  });
+}
+
+function page404(res) {
+  fs.readFile(path.join(PUBLIC, '404.html'), (err, contenu) => {
+    res.writeHead(404, { 'Content-Type': MIME['.html'] });
+    res.end(err ? 'Rien ne va plus : page introuvable.' : contenu);
+  });
+}
+
+const serveur = http.createServer((req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  const p = url.pathname;
+  if (p === '/api/scores' && req.method === 'GET') return envoyerJSON(res, 200, { classement: lireScores().slice(0, 10) });
+  if (p === '/api/scores' && req.method === 'POST') return postScore(req, res);
+  if (p === '/api/chrono-poche/stream' && req.method === 'GET') return streamAppareil(req, res);
+  if (p === '/api/chrono-poche/etat' && req.method === 'GET') return envoyerJSON(res, 200, telemetrie());
+  if (p.startsWith('/api/')) return envoyerJSON(res, 404, { erreur: 'Route inconnue' });
+  if (req.method !== 'GET' && req.method !== 'HEAD') return envoyerJSON(res, 405, { erreur: 'Méthode non autorisée' });
+  servirStatique(req, res, p);
+});
+
+serveur.listen(PORT, () => {
+  console.log(`Musée des Souvenirs du Futur : http://localhost:${PORT}`);
+});
