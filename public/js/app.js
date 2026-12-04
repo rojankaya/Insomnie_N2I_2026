@@ -4,6 +4,7 @@ import { SALLES, SALLE_2046, OBJETS, MYSTERES, objetsDe, objet } from './data.js
 import { pageCasino } from './casino.js';
 import { pageReserves } from './dedale.js';
 import { montrerChronoPoche } from './chronopoche.js';
+import { pageJumeau } from './jumeau.js';
 import { boutonPingu, arreterPingu } from './pingu.js';
 import { echapper, symbole, badgeObjet, lireAVoixHaute, arreterLecture, voixDisponible } from './util.js';
 import { boutonCasseSite, lancerCasseSite, arreterCasseSite } from './cassesite.js';
@@ -55,8 +56,11 @@ function pagePlan(main) {
       <p class="note">Vous préférez visiter sans jouer ? Cochez <strong>Visite libre</strong> en haut de la page : tout le musée devient visible.</p>
     </section>
 
+    <div id="zone-pingu"></div>
+
     <h2>Votre assistante : la Chrono-Poche</h2>
     <div id="chrono-poche"></div>
+    <p class="note">Ses mesures en direct, ses seuils et ses réactions : <a href="#/chrono-poche">le jumeau numérique de la Chrono-Poche</a>.</p>
 
     <h2 id="compteur-titre"></h2>
     <div class="barre" id="compteur-barre" role="img"><span></span></div>
@@ -108,6 +112,7 @@ function pagePlan(main) {
   majCompteurs();
   const desabonner = abonner(majCompteurs);
   const fermerPoche = montrerChronoPoche(main.querySelector('#chrono-poche'));
+  boutonPingu(main.querySelector('#zone-pingu')); // Pingu joue aussi sur la page d'accueil (défi n°24)
   return () => { desabonner(); if (typeof fermerPoche === 'function') fermerPoche(); };
 }
 
@@ -343,6 +348,7 @@ function route() {
   if (!a) res = pagePlan(main);
   else if (a === 'salle') res = pageSalle(main, b, c === 'casser');
   else if (a === 'visite') res = pageVisite(main);
+  else if (a === 'chrono-poche') res = pageJumeau(main);
   else if (a === 'boutique') res = pageBoutique(main);
   else if (a === 'casino') res = pageCasino(main);
   // l'ancien onglet Casse-briques : on envoie vers le Casse-site d'une salle

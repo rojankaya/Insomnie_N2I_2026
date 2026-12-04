@@ -4,6 +4,7 @@
 //   POST /api/scores            enregistrer un score {pseudo, score}
 //   GET  /api/chrono-poche/stream  télémétrie de l'assistant Chrono-Poche en direct (SSE, défi n°6)
 //   GET  /api/chrono-poche/etat    dernière télémétrie (secours si SSE indisponible)
+//   POST /api/chrono-poche/simuler simule une surchauffe de 20 s (bouton « Simuler un dépassement »)
 //   GET  /api/pingu-visuel         chemin du visuel officiel de Pingu s'il existe
 
 'use strict';
@@ -100,7 +101,11 @@ const appareil = {
   signal: -62,           // dBm
   tempCpu: 39,           // °C
   scanner: Object.fromEntries(SALLES_SCAN.map((s) => [s, 30 + Math.random() * 50])), // intensité du signal temporel, 0-100
+  simulationJusqua: 0,   // fin de la surchauffe simulée (horodatage)
 };
+// Seuils de l'objet : au-delà, il réagit (voir la page du jumeau numérique, #/chrono-poche)
+const SEUILS = { tempCpu: 60, batterie: 15, signal: -85 };
+const DUREE_SIMULATION = 20000;
 
 function borne(v, min, max) { return Math.max(min, Math.min(max, v)); }
 function derive(v, pas, min, max) { return borne(v + (Math.random() - 0.5) * pas, min, max); }
@@ -111,7 +116,9 @@ function tickAppareil() {
   if (a.batterie > 98) a.enCharge = false;
   a.batterie = borne(a.batterie + (a.enCharge ? 1.5 : -0.08), 0, 100);
   a.signal = derive(a.signal, 3, -90, -45);
-  a.tempCpu = derive(a.tempCpu + (40 + clientsSSE.size * 0.5 - a.tempCpu) * 0.05, 0.6, 32, 58);
+  if (Date.now() < a.simulationJusqua) a.tempCpu = borne(a.tempCpu + 6 + Math.random() * 3, 0, 79);   // surchauffe simulée
+  else if (a.tempCpu > 58) a.tempCpu -= 3.5;                                                             // il refroidit
+  else a.tempCpu = derive(a.tempCpu + (40 + clientsSSE.size * 0.5 - a.tempCpu) * 0.05, 0.6, 32, 58);
   for (const s of SALLES_SCAN) a.scanner[s] = derive(a.scanner[s], 9, 0, 100);
 }
 
@@ -128,14 +135,22 @@ function telemetrie() {
     scanner: Object.fromEntries(SALLES_SCAN.map((s) => [s, Math.round(a.scanner[s])])),
     signalLePlusFort: plusFort,
     connectes: clientsSSE.size,
+    seuils: SEUILS,
+    alertes: [
+      ...(a.tempCpu > SEUILS.tempCpu ? ['surchauffe'] : []),
+      ...(a.batterie < SEUILS.batterie ? ['batterie'] : []),
+      ...(a.signal < SEUILS.signal ? ['signal'] : []),
+    ],
+    simulation: Date.now() < a.simulationJusqua ? Math.ceil((a.simulationJusqua - Date.now()) / 1000) : 0,
   };
 }
 
-setInterval(() => {
-  tickAppareil();
+function diffuser() {
   const msg = `data: ${JSON.stringify(telemetrie())}\n\n`;
   for (const res of clientsSSE) res.write(msg);
-}, 2000);
+}
+
+setInterval(() => { tickAppareil(); diffuser(); }, 2000);
 
 function streamAppareil(req, res) {
   res.writeHead(200, {
@@ -239,6 +254,12 @@ function routeur(req, res) {
   if (p === '/api/scores' && req.method === 'POST') return postScore(req, res);
   if (p === '/api/chrono-poche/stream' && req.method === 'GET') return streamAppareil(req, res);
   if (p === '/api/chrono-poche/etat' && req.method === 'GET') return envoyerJSON(res, 200, telemetrie());
+  if (p === '/api/chrono-poche/simuler' && req.method === 'POST') {
+    // « Simuler un dépassement » : la température monte au-delà du seuil pendant 20 s, puis l'appareil refroidit
+    if (Date.now() >= appareil.simulationJusqua) appareil.simulationJusqua = Date.now() + DUREE_SIMULATION;
+    tickAppareil(); diffuser();
+    return envoyerJSON(res, 200, telemetrie());
+  }
   if (p === '/api/pingu-visuel' && req.method === 'GET') {
     // visuel officiel de Pingu fourni par KPS, s'il a été déposé dans public/img/
     const f = ['pingu-officiel.png', 'pingu-officiel.svg', 'pingu-officiel.webp'].find((n) => fs.existsSync(path.join(PUBLIC, 'img', n)));

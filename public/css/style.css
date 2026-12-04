@@ -735,3 +735,33 @@ td.nombre, th.nombre { text-align: right; font-variant-numeric: tabular-nums; }
 /* sur mobile, la frise (très longue) ne doit pas élargir la grille des tables */
 @media (max-width: 760px) { .tables { grid-template-columns: minmax(0, 1fr); } }
 #proba { overflow-x: auto; }
+
+/* ===================== Jumeau numérique de la Chrono-Poche (#/chrono-poche) ===================== */
+.jumeau-entete h1 { margin-bottom: .4rem; }
+.jumeau-entete p { max-width: 72ch; }
+.jumeau-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; margin-top: 1rem; }
+.jumeau-ecran { display: flex; flex-direction: column; gap: .7rem; align-items: flex-start; }
+.j-console { width: min(260px, 100%); padding: 18px 18px 26px; background: #c9c4b4; border: 2px solid var(--encre); border-radius: 12px 12px 38px 12px; box-shadow: 4px 5px 0 rgba(42, 33, 27, .25); }
+.j-vitre { background: #9bbc0f; color: #0f380f; font: 700 .95rem/1.5 ui-monospace, Consolas, monospace; padding: .8rem; border-radius: 4px; min-height: 5.6em; transition: background .3s; }
+.jumeau-ecran.alerte .j-vitre { background: #e86a5a; color: #2b0a06; animation: j-clignote 1s steps(2) infinite; }
+@keyframes j-clignote { 50% { background: #f3b1a6; } }
+.j-etat { margin: 0; }
+.jumeau-ecran.alerte .j-etat { color: #a3262a; }
+.j-jauge { margin-bottom: .7rem; }
+.j-jauge p { display: flex; justify-content: space-between; gap: 1rem; margin: 0 0 .2rem; }
+.j-jauge strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.j-barre { position: relative; height: 12px; background: var(--papier-2); border: 1px solid var(--encre-2); border-radius: 6px; overflow: hidden; }
+.j-barre span { position: absolute; inset: 0 auto 0 0; background: #2e6b45; transition: width .6s; }
+.j-barre i { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #a3262a; }
+.j-jauge.alerte .j-barre span { background: #a3262a; }
+.j-jauge.alerte strong { color: #a3262a; }
+.j-jauge.coupe { opacity: .45; }
+.j-courbe { width: 100%; height: 90px; background: var(--papier-2); border: 1px solid var(--encre-2); border-radius: 4px; }
+.j-courbe .j-ligne { fill: none; stroke: var(--encre); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.j-courbe .j-seuil { stroke: #a3262a; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.j-seuils { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.j-seuils th, .j-seuils td { text-align: left; padding: .4rem .35rem; border-bottom: 1px solid var(--encre-2); vertical-align: top; }
+.j-seuils tr.actif td { background: #f6e1dc; font-weight: 600; }
+@media (max-width: 760px) { .jumeau-grille { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .jumeau-ecran.alerte .j-vitre { animation: none; } }
+.j-seuils .nombre { white-space: nowrap; }
