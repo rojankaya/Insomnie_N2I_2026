@@ -16,6 +16,10 @@ const PROBLEMES = [
   { mot: 'Diagnostic', solution: 'puce' },
   { mot: 'Stockage', solution: 'sodium' },
   { mot: 'Mystère', solution: 'ondes' },
+  { mot: 'Paludisme', solution: 'paludisme' },
+  { mot: 'Astéroïde', solution: 'dart' },
+  { mot: 'Réchauffement', solution: 'accord-paris' },
+  { mot: 'Maladie rare', solution: 'crispr-soin' },
 ];
 
 const W = 640, H = 440, COLS = 8, LIGNES = 5, MARGE = 20, ESPACE = 6;
@@ -26,6 +30,7 @@ const MAX_CHRONOS = 80;
 export function pageCasseBriques(main) {
   main.innerHTML = `
     <h1>Le Mur de l'Oubli</h1>
+    <p class="post-it">Envie de casser pour de vrai ? <a href="#/salle/cosmos/casser">Le Casse-site</a> transforme une salle du musée en mur de briques : chaque titre, cartel et bouton se fissure sous la balle.</p>
     <p>Un mur de problèmes cache la Salle Énergie & Climat. Cassez les briques pour retrouver les solutions inventées entre 2006 et 2046.</p>
     <div class="zone-jeu">
       <canvas id="jeu" width="${W}" height="${H}" role="img" aria-label="Casse-briques : raquette en bas, briques de problèmes en haut. Utilisez les flèches gauche et droite, Espace pour lancer ou mettre en pause."></canvas>

@@ -4,9 +4,11 @@
 //   POST /api/scores            enregistrer un score {pseudo, score}
 //   GET  /api/chrono-poche/stream  télémétrie de l'assistant Chrono-Poche en direct (SSE, défi n°6)
 //   GET  /api/chrono-poche/etat    dernière télémétrie (secours si SSE indisponible)
+//   GET  /api/pingu-visuel         chemin du visuel officiel de Pingu s'il existe
 
 'use strict';
 const http = require('http');
+const zlib = require('zlib');
 const fs = require('fs');
 const path = require('path');
 
@@ -14,6 +16,8 @@ const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC = path.join(__dirname, 'public');
 const DATA = path.join(__dirname, 'data');
 const SCORES_FILE = path.join(DATA, 'scores.json');
+// derrière un hébergeur (proxy), mettre TRUST_PROXY=1 pour lire la vraie adresse du visiteur dans X-Forwarded-For
+const TRUST_PROXY = process.env.TRUST_PROXY === '1';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -22,6 +26,9 @@ const MIME = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
 };
@@ -50,10 +57,17 @@ function lireCorps(req, limite = 10_000) {
 }
 
 // ---------- classement du labyrinthe ----------
+// le classement est gardé en mémoire : le fichier n'est lu qu'une fois, puis seulement réécrit
+let scoresEnMemoire = null;
 function lireScores() {
-  try { return JSON.parse(fs.readFileSync(SCORES_FILE, 'utf8')); } catch { return []; }
+  if (!scoresEnMemoire) {
+    try { scoresEnMemoire = JSON.parse(fs.readFileSync(SCORES_FILE, 'utf8')); } catch { scoresEnMemoire = []; }
+    if (!Array.isArray(scoresEnMemoire)) scoresEnMemoire = [];
+  }
+  return scoresEnMemoire;
 }
 function ecrireScores(scores) {
+  scoresEnMemoire = scores;
   fs.mkdirSync(DATA, { recursive: true });
   fs.writeFileSync(SCORES_FILE, JSON.stringify(scores, null, 2));
 }
@@ -66,7 +80,7 @@ async function postScore(req, res) {
   // Vérification minimale : un score impossible est refusé
   if (!pseudo) return envoyerJSON(res, 400, { erreur: 'Pseudo manquant' });
   if (!Number.isInteger(score) || score < 0 || score > 5000) return envoyerJSON(res, 400, { erreur: 'Score invalide' });
-  const scores = lireScores();
+  const scores = [...lireScores()];
   scores.push({ pseudo, score, date: new Date().toISOString() });
   scores.sort((a, b) => b.score - a.score);
   const top = scores.slice(0, 50);
@@ -137,42 +151,78 @@ function streamAppareil(req, res) {
 }
 
 // ---------- fichiers statiques ----------
-function servirStatique(req, res, cheminUrl) {
-  let rel;
-  // une adresse mal encodée (ex. /%E0%A4%A) faisait planter tout le serveur
-  try { rel = decodeURIComponent(cheminUrl); } catch { return page404(res); }
-  if (rel.includes('\0')) return page404(res);
-  if (rel.endsWith('/')) rel += 'index.html';
-  const fichier = path.normalize(path.join(PUBLIC, rel));
-  // le fichier doit être DANS public/ (et pas dans un dossier voisin nommé public-xxx)
-  if (!fichier.startsWith(PUBLIC + path.sep)) return page404(res);
-  fs.readFile(fichier, (err, contenu) => {
-    if (err) return page404(res);
-    const ext = path.extname(fichier);
-    res.writeHead(200, {
-      'Content-Type': MIME[ext] || 'application/octet-stream',
-      'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=300',
+// Petit cache en mémoire : chaque fichier est lu (et compressé) une seule fois, puis relu seulement s'il a changé sur le disque.
+const cacheFichiers = new Map(); // chemin -> { mtime, contenu, gzip, etag }
+const COMPRESSIBLES = new Set(['.html', '.css', '.js', '.json', '.svg', '.txt']);
+
+function lireFichier(fichier, suite) {
+  fs.stat(fichier, (err, st) => {
+    if (err || !st.isFile()) return suite(err || new Error('pas un fichier'));
+    const enCache = cacheFichiers.get(fichier);
+    if (enCache && enCache.mtime === st.mtimeMs && enCache.taille === st.size) return suite(null, enCache);
+    fs.readFile(fichier, (err2, contenu) => {
+      if (err2) return suite(err2);
+      const ext = path.extname(fichier);
+      const entree = {
+        mtime: st.mtimeMs,
+        taille: st.size,
+        contenu,
+        gzip: COMPRESSIBLES.has(ext) && contenu.length > 1024 ? zlib.gzipSync(contenu) : null,
+        etag: `W/"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`,
+      };
+      cacheFichiers.set(fichier, entree);
+      suite(null, entree);
     });
-    res.end(req.method === 'HEAD' ? undefined : contenu);
   });
 }
 
-function page404(res) {
-  fs.readFile(path.join(PUBLIC, '404.html'), (err, contenu) => {
-    res.writeHead(404, { 'Content-Type': MIME['.html'] });
-    res.end(err ? 'Rien ne va plus : page introuvable.' : contenu);
+function envoyerFichier(req, res, code, ext, f, entetes) {
+  const gz = f.gzip && /\bgzip\b/.test(req.headers['accept-encoding'] || '');
+  res.writeHead(code, {
+    'Content-Type': MIME[ext] || 'application/octet-stream',
+    ...(f.gzip ? { Vary: 'Accept-Encoding' } : {}),
+    ...(gz ? { 'Content-Encoding': 'gzip' } : {}),
+    ...entetes,
+  });
+  res.end(req.method === 'HEAD' ? undefined : gz ? f.gzip : f.contenu);
+}
+
+function servirStatique(req, res, cheminUrl) {
+  let rel;
+  // une adresse mal encodée (ex. /%E0%A4%A) faisait planter tout le serveur
+  try { rel = decodeURIComponent(cheminUrl); } catch { return page404(req, res); }
+  if (rel.includes('\0')) return page404(req, res);
+  if (rel.endsWith('/')) rel += 'index.html';
+  const fichier = path.normalize(path.join(PUBLIC, rel));
+  // le fichier doit être DANS public/ (et pas dans un dossier voisin nommé public-xxx)
+  if (!fichier.startsWith(PUBLIC + path.sep)) return page404(req, res);
+  lireFichier(fichier, (err, f) => {
+    if (err) return page404(req, res);
+    const ext = path.extname(fichier);
+    const entetes = { 'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=300', ETag: f.etag };
+    // le navigateur a déjà la bonne version : rien à renvoyer
+    if (req.headers['if-none-match'] === f.etag) { res.writeHead(304, entetes); return res.end(); }
+    envoyerFichier(req, res, 200, ext, f, entetes);
+  });
+}
+
+function page404(req, res) {
+  lireFichier(path.join(PUBLIC, '404.html'), (err, f) => {
+    if (err) { res.writeHead(404, { 'Content-Type': MIME['.html'] }); return res.end('Rien ne va plus : page introuvable.'); }
+    envoyerFichier(req, res, 404, '.html', f, {});
   });
 }
 
 // limite anti-spam : 10 scores par minute et par adresse IP
 const envois = new Map();
 function tropDEnvois(req) {
-  const ip = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.socket.remoteAddress || '?';
+  // X-Forwarded-For peut être inventé par n'importe qui : on ne le croit que derrière un proxy de confiance
+  const ip = (TRUST_PROXY && req.headers['x-forwarded-for']?.split(',')[0].trim()) || req.socket.remoteAddress || '?';
   const maintenant = Date.now();
   const recents = (envois.get(ip) || []).filter((t) => maintenant - t < 60_000);
   recents.push(maintenant);
   envois.set(ip, recents);
-  if (envois.size > 5000) envois.clear();
+  if (envois.size > 5000) for (const [cle, t] of envois) if (!t.some((x) => maintenant - x < 60_000)) envois.delete(cle);
   return recents.length > 10;
 }
 
@@ -189,6 +239,11 @@ function routeur(req, res) {
   if (p === '/api/scores' && req.method === 'POST') return postScore(req, res);
   if (p === '/api/chrono-poche/stream' && req.method === 'GET') return streamAppareil(req, res);
   if (p === '/api/chrono-poche/etat' && req.method === 'GET') return envoyerJSON(res, 200, telemetrie());
+  if (p === '/api/pingu-visuel' && req.method === 'GET') {
+    // visuel officiel de Pingu fourni par KPS, s'il a été déposé dans public/img/
+    const f = ['pingu-officiel.png', 'pingu-officiel.svg', 'pingu-officiel.webp'].find((n) => fs.existsSync(path.join(PUBLIC, 'img', n)));
+    return envoyerJSON(res, 200, { fichier: f ? `/img/${f}` : null });
+  }
   if (p.startsWith('/api/')) return envoyerJSON(res, 404, { erreur: 'Route inconnue' });
   if (req.method !== 'GET' && req.method !== 'HEAD') return envoyerJSON(res, 405, { erreur: 'Méthode non autorisée' });
   servirStatique(req, res, p);

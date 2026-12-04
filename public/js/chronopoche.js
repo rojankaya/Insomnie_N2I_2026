@@ -6,7 +6,7 @@
 //  - son IA répond aux questions en français (compréhension de la question + recherche dans le catalogue, sans service externe)
 //  - jumeau numérique : sa télémétrie (batterie, signal, température, scanner) arrive du serveur en direct
 import { etat, sauver, possede, depenser, annoncer, abonner } from './state.js';
-import { OBJETS, SALLES, SALLE_2046, MYSTERES, objet } from './data.js';
+import { OBJETS, SALLES, MYSTERES, objet, nomSalle } from './data.js';
 import { echapper, bip } from './util.js';
 
 const ID = 'chrono-poche';
@@ -15,11 +15,13 @@ const MENU = [
   { id: 'question', nom: 'DEMANDER A L\'IA' },
   { id: 'scanner', nom: 'SCANNER TEMPOREL' },
   { id: 'collection', nom: 'MA COLLECTION' },
+  { id: 'visite', nom: 'VISITE GUIDEE' },
   { id: 'appareil', nom: 'APPAREIL' },
 ];
 
-const nomSalle = (id) => (id === 'vision' ? SALLE_2046.nom : SALLES.find((s) => s.id === id)?.nom || id);
-const catalogue = () => [...OBJETS].sort((a, b) => a.annee - b.annee);
+const CATALOGUE = [...OBJETS].sort((a, b) => a.annee - b.annee); // trié une fois pour toutes
+const catalogue = () => CATALOGUE;
+const SOUVENIRS = OBJETS.filter((o) => !o.special); // la console elle-même n'est pas un souvenir du musée
 const debloquee = () => possede(ID) || etat.visiteLibre;
 
 // ======================================================================
@@ -33,15 +35,18 @@ const MOTS_VIDES = new Set(('le la les un une des de du d l a au aux et ou en su
 const SYNONYMES = {
   eau: ['dessalement', 'mer', 'soif'], soif: ['dessalement'], mer: ['dessalement'],
   sante: ['vaccin', 'arn', 'diagnostic', 'crispr', 'proteines', 'sang'], medecine: ['vaccin', 'diagnostic', 'crispr', 'proteines'],
-  maladie: ['vaccin', 'diagnostic'], virus: ['vaccin', 'arn'], adn: ['crispr', 'genetiques'], gene: ['crispr'], genetique: ['crispr'],
+  maladie: ['vaccin', 'diagnostic'], virus: ['vaccin', 'arn'], adn: ['crispr', 'genetiques'], gene: ['crispr'], genetique: ['crispr', 'drepanocytose'],
   espace: ['lune', 'comete', 'telescope', 'trou', 'planete', 'fusee', 'galaxies'], univers: ['telescope', 'trou', 'ondes', 'galaxies'],
   etoile: ['telescope', 'trou', 'ondes'], planete: ['pluton', 'lune'], astronomie: ['telescope', 'trou', 'pluton', 'ondes'],
   ia: ['alphago', 'alphafold', 'traducteur'], intelligence: ['alphago', 'alphafold', 'traducteur'], robot: ['philae', 'alphago'],
-  energie: ['solaire', 'fusion', 'batterie', 'sodium'], electricite: ['solaire', 'fusion', 'batterie'], climat: ['solaire', 'fusion', 'dessalement', 'ferme'],
+  energie: ['solaire', 'fusion', 'batterie', 'sodium'], electricite: ['solaire', 'fusion', 'batterie'], climat: ['solaire', 'fusion', 'dessalement', 'ferme', 'accord'],
   nourriture: ['ferme', 'tomates', 'legumes'], manger: ['ferme', 'legumes'], agriculture: ['ferme', 'graine'],
   langue: ['traducteur', 'langues'], traduction: ['traducteur'], telephone: ['smartphone'], portable: ['smartphone'],
   ordinateur: ['quantique', 'alphago'], informatique: ['quantique', 'smartphone', 'alphago'], ecole: ['lycee', 'quantique'],
   jeu: ['go', 'alphago'], einstein: ['ondes'], nobel: ['crispr'], recyclage: ['fusee', 'recycler'],
+  paludisme: ['paludisme', 'vaccin'], moustique: ['paludisme'], asteroide: ['dimorphos', 'asteroides', 'bouclier'], meteorite: ['asteroides', 'bouclier'],
+  defense: ['bouclier', 'dimorphos'], cop: ['cop21', 'accord'], accord: ['accord', 'cop21'], rechauffement: ['accord', 'rechauffement'],
+  programmer: ['raspberry', 'programmation'], programmation: ['raspberry', 'programmation'], chatbot: ['dialoguer', 'intelligence'],
 };
 
 function motsCles(q) {
@@ -72,7 +77,7 @@ function liste(objs) {
 
 export function repondre(question) {
   const q = norm(question).trim();
-  const manquants = OBJETS.filter((o) => !possede(o.id) && !o.legendaire).sort((a, b) => a.prix - b.prix);
+  const manquants = SOUVENIRS.filter((o) => !possede(o.id) && !o.legendaire).sort((a, b) => a.prix - b.prix);
   if (!q) return { texte: 'Pose-moi une question sur le musée. Exemples : « que me manque-t-il ? », « parle-moi de 2015 », « un objet sur l\'eau ».' };
 
   if (/^(bonjour|salut|coucou|hello|bonsoir|yo)\b/.test(q) && q.split(' ').length <= 3) {
@@ -89,8 +94,9 @@ export function repondre(question) {
     };
   }
   if (/combien/.test(q)) {
-    const reels = OBJETS.filter((o) => !o.futur).length;
-    return { texte: `Le musée compte ${OBJETS.length} objets : ${reels} réussites réelles (2006-2026) et ${OBJETS.length - reels} souvenirs du futur. Tu en as restauré ${etat.objets.length}. Mémoires mystère trouvées : ${etat.mysteres.length} / ${MYSTERES.length}.` };
+    const reels = SOUVENIRS.filter((o) => !o.futur).length;
+    const restaures = SOUVENIRS.filter((o) => possede(o.id)).length;
+    return { texte: `Le musée compte ${SOUVENIRS.length} souvenirs : ${reels} réussites réelles (2006-2026) et ${SOUVENIRS.length - reels} souvenirs du futur. Tu en as restauré ${restaures}. Mémoires mystère trouvées : ${etat.mysteres.length} / ${MYSTERES.length}.` };
   }
   if (/plus cher|le plus precieux|plus rare/.test(q)) {
     const o = [...OBJETS].sort((a, b) => b.prix - a.prix)[0];
@@ -305,6 +311,7 @@ Visiteurs connectés : ${t?.connectes ?? '--'}</div><div class="poche-pied">B RE
     if (t === 'a') {
       if (s.vue === 'menu') {
         const m = MENU[s.index].id;
+        if (m === 'visite') { location.hash = '#/visite'; return; }
         if (m === 'question') { champ.focus(); ecrireReponse({ texte: 'Je t\'écoute. Tape ta question dans le champ sous la console.' }); return; }
         s.vue = m; s.index = 0;
       } else if (s.vue === 'catalogue' || s.vue === 'collection') {

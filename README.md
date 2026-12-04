@@ -18,11 +18,11 @@ Les objets datés avant 2026 sont des réussites réelles ; les suivants sont de
 
 | Défi | Dans le musée | Fichier |
 | --- | --- | --- |
-| n°1 All in sur l'expérience utilisateur (CGI) | Le **Casino du Temps**, salon de jeux du sous-sol (tapis vert, bois, cartes à jouer) : la **Frise des Inventions** (une roulette en forme de frise chronologique qui défile sous une aiguille : 10 Chronos le tour ; 60 % rien, 20 % mise rendue, 10 % double, 5 % ×5, 5 % **mémoire mystère**, seul moyen d'obtenir ces 6 souvenirs rares), la Machine à sous quantique et le 21 de 2046 (la banque tire jusqu'à égaler ou dépasser le joueur ; à égalité, la mise est rendue). Salon des probabilités, page 404 « Rien ne va plus » | `public/js/casino.js` |
-| n°3 Casse-site (Capgemini) | **Le Mur de l'Oubli** : les briques sont des problèmes du monde (CO₂, soif, épidémie…), chaque brique cassée révèle l'invention qui y répond. Briques Eurêka, dorée et bug temporel | `public/js/cassebriques.js` |
+| n°1 All in sur l'expérience utilisateur (CGI) | Le **Casino du Temps**, salon de jeux du sous-sol (tapis vert, filets dorés, jetons), quatre tables : **I. la Frise des Inventions** (roulette en forme de frise : 10 Chronos le tour ; 60 % rien, 20 % mise rendue, 10 % double, 5 % ×5, 5 % **mémoire mystère**, seul moyen d'obtenir ces 6 souvenirs rares) ; **II. le Pari chronologique** (le seul jeu où l'on gagne en connaissant l'histoire : quelle invention est la plus ancienne, ou en quelle année) ; **III. la Machine à sous des souvenirs** (les rouleaux montrent les objets du musée, une salle complète donne une anecdote) ; **IV. le 21 de 2046** avec **trois joueurs IA** qui expliquent chacune de leurs décisions : la Voyageuse (audacieuse), l'Archiviste (stratégie de base) et R-21, un robot qui compte les cartes du sabot et calcule son risque exact de dépasser 21. Salon des probabilités (retours calculés), page 404 « Rien ne va plus » | `public/js/casino.js`, `public/js/casino-ia.js` |
+| n°3 Casse-site (Capgemini) | **Le Mur de l'Oubli** : les briques sont des problèmes du monde (CO₂, soif, épidémie…), chaque brique cassée révèle l'invention qui y répond. Briques Eurêka, dorée et bug temporel. Et surtout **« Casser cette page »**, le Casse-site pour de vrai : dans n'importe quelle salle, la balle casse les **vrais éléments du site** (titres, post-it, vitrines, liens, formulaire). Chaque élément a ses points de vie et se fissure, laisse voir sa balise HTML sur l'écran vert de 2046, les liens cassés accélèrent la balle, les vitrines lâchent des Chronos à rattraper ; à la fin le musée se restaure tout seul | `public/js/cassebriques.js`, `public/js/cassesite.js` |
 | n°6 Ctrl+Alt+Lab (myDiL Lille) | **La Chrono-Poche**, assistante du plan : une console portable de 1989 usée, rafistolée en 2041 avec une IA de poche, une antenne et un scanner temporel. À débloquer (40 Chronos). Son IA répond aux questions sur tous les objets du musée, et sa télémétrie (batterie, signal, température, scanner des salles) arrive en direct du serveur : c'est son jumeau numérique | `public/js/chronopoche.js`, `server.js` (`/api/chrono-poche/*`) |
-| n°11 Dédale emagresal of ze night (Lasergame-Evolution) | **Le Couloir du Temps** : labyrinthe contre la montre dans le **brouillard de mémoire** (on ne voit que les cases proches, ce qu'on a vu s'efface en 15 s), une porte = une année, effets qui changent à chaque passage, tir sur les murs fissurés, combo secret, scanner temporel de la Chrono-Poche, commandes tactiles, classement serveur | `public/js/dedale.js`, `server.js` (`/api/scores`) |
-| n°24 Le pingouin prend la page ! (Kernel Panic Systems) | **Pingu, gardien de nuit** : dans chaque salle, il saute sur les vrais éléments HTML de la page (titres, paragraphes, cartels ; les boutons sont des ressorts) pour rattraper les fragments de mémoire | `public/js/pingu.js` |
+| n°11 Dédale emagresal of ze night (Lasergame-Evolution) | **Les Réserves du musée** (en pixel art : parquet, étagères de livres, cartons, coffre doré, petit explorateur et robots gardiens) : depuis un cartel effacé, on descend chercher la caisse du souvenir dans un labyrinthe (plan d'archives, le même pour tous pendant la nuit) et on la rapporte au monte-charge avant la ronde : réussi, le souvenir est restauré gratuitement. **Gardiens robots** de sécurité qui patrouillent, vous prennent en chasse et tirent au laser ; on les évite ou on les étourdit au **pistolet laser** (munitions infinies, un tir toutes les 0,9 s ; les gardiens visent 1 s puis tirent toutes les 3,2 s). Portes d'archives datées dont l'effet est celui de l'invention de l'année (GPS, laser perçant, bouclier vaccin, trou noir, tir rapide…) puis un « souvenir altéré » au passage suivant, piles de caisses à détruire au laser, suite secrète, brouillard de mémoire, scanner de la Chrono-Poche, commandes tactiles, mode « gardiens pacifiques », classement serveur | `public/js/dedale.js`, `server.js` (`/api/scores`) |
+| n°24 Le pingouin prend la page ! (Kernel Panic Systems) | **Pingu, gardien de nuit** : dans chaque salle, il saute sur les vrais éléments HTML de la page (titres, paragraphes, cartels ; les boutons sont des ressorts) pour rattraper les fragments de mémoire. Chaque balise a son effet : ressorts (le bouton s'écrase avec un « boing ! »), turbos, tapis roulants, dates qui donnent de l'élan pour un double saut, colle, et maintenant **échelles** (la liste `<ul>` du plan de la salle, ↑ ↓ pour grimper) et **murs** (le formulaire `<form>` de recherche, infranchissable). Chaque salle est pensée comme un niveau, avec des éléments de musée ordinaires : cartels accrochés à des hauteurs qui dessinent le thème de la salle (puce, double hélice, trajectoire de lancement, course du soleil), une pièce maîtresse plus large, des panneaux « Le saviez-vous ? », un banc avec audioguide (ressort) et la navigation vers la salle suivante (turbos). Les fragments sont posés exprès : au-dessus du banc (seul un rebond y mène), au-dessus d'une date (il faut le double saut), au milieu de l'échelle, en amont d'un tapis roulant, sur un souvenir qui s'efface, au sommet du mur, sur une corniche. Le visuel officiel de Pingu est pris automatiquement s'il est déposé dans `public/img/` (voir plus bas) | `public/js/pingu.js` |
 
 ## Lancer le projet
 
@@ -38,17 +38,21 @@ Variable d'environnement facultative :
 | Variable | Rôle |
 | --- | --- |
 | `PORT` | Port d'écoute (3000 par défaut) |
+| `TRUST_PROXY` | Mettre `1` si le site est déployé derrière un hébergeur ou un proxy (Render, Railway, nginx…) : la limite anti-spam des scores lit alors la vraie adresse du visiteur dans `X-Forwarded-For`. Sans proxy, laisser vide (sinon n'importe qui peut contourner la limite) |
 
 Le classement du labyrinthe est enregistré dans `data/scores.json` (créé automatiquement).
+
+Le serveur garde les fichiers du site en mémoire, les compresse (gzip) et répond « 304 » quand le navigateur a déjà la bonne version. Un fichier modifié sur le disque est relu automatiquement.
 
 ## API
 
 | Méthode | Route | Rôle |
 | --- | --- | --- |
-| GET | `/api/scores` | 10 meilleurs scores du Couloir du Temps |
+| GET | `/api/scores` | 10 meilleurs scores des Réserves |
 | POST | `/api/scores` | `{ "pseudo": "...", "score": 123 }`, score vérifié (entier entre 0 et 5000) |
 | GET | `/api/chrono-poche/stream` | Télémétrie de la Chrono-Poche en direct (Server-Sent Events, toutes les 2 s) |
 | GET | `/api/chrono-poche/etat` | Dernière télémétrie en JSON |
+| GET | `/api/pingu-visuel` | `{ "fichier": "/img/pingu-officiel.png" }` si le visuel officiel est présent, sinon `null` |
 
 Exemple de message de la Chrono-Poche :
 
@@ -67,6 +71,9 @@ Le futur arrive par touches : la Chrono-Poche rafistolée, le scanner temporel, 
 ## Accessibilité
 
 - **Visite libre** (case en haut de page) : tout le musée est visible sans jouer.
+- **Visite guidée** (`#/visite`) : la Chrono-Poche raconte les souvenirs un par un, de 2006 à 2046 (flèches ← →, lecture automatique).
+- Bouton **Écouter** sur chaque cartel et dans la visite : lecture à voix haute (synthèse vocale du navigateur, en français).
+- Dans chaque salle : **recherche** dans les cartels et **plan de la salle** pour aller directement à un objet.
 - Tous les jeux se jouent au clavier (flèches, Z Q S D ou W A S D, Espace) ; Pingu et le labyrinthe ont aussi des boutons tactiles. Le brouillard du labyrinthe peut être désactivé.
 - Aucun clignotement, sons désactivés par défaut, animations réduites si le système le demande (`prefers-reduced-motion`).
 - L'information ne passe jamais par la couleur seule (symboles et textes sur les briques, alertes en toutes lettres).
@@ -84,12 +91,23 @@ public/js/
   state.js           réserve de Chronos et objets (localStorage)
   data.js            salles et objets du musée
   util.js            fonctions partagées
-  casino.js          défi n°1
+  casino.js          défi n°1 (les quatre tables)
+  casino-ia.js       défi n°1 (les joueurs IA du 21)
   cassebriques.js    défi n°3
   chronopoche.js     défi n°6 (assistante du plan + son IA)
-  dedale.js          défi n°11
+  dedale.js          défi n°11 (les Réserves du musée)
+  reserves-pixel.js  sprites en pixel art des Réserves (16 × 16, dessinés en texte)
   pingu.js           défi n°24
+  cassesite.js       défi n°3 (« Casser cette page »)
+  visite.js          visite guidée 2006 → 2046
+public/img/          favicon (+ visuel officiel de Pingu, à déposer)
 ```
+
+## Visuel officiel de Pingu
+
+Le défi n°24 demande d'utiliser le visuel de Pingu fourni par Kernel Panic Systems (à demander sur leur Discord).
+Il suffit de déposer le fichier dans `public/img/` sous le nom `pingu-officiel.png` (ou `.svg`, `.webp`) :
+le serveur le détecte (`/api/pingu-visuel`) et Pingu l'utilise à la place du pingouin dessiné, sans toucher au code.
 
 ## Licence et crédits
 

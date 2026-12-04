@@ -2,11 +2,34 @@
 // futur: false = réussite réelle (2006-2026) ; futur: true = souvenir rapporté de 2026-2046 (imaginé).
 
 // note: le caractère \uFE0E est ajouté à l'affichage pour forcer les symboles en version texte (pas émoji)
+// Chaque salle a son accrochage : les cartels sont suspendus à des hauteurs qui dessinent une forme liée au thème
+// (décalages en pixels, dans l'ordre de la visite), une pièce maîtresse plus large, et deux panneaux « Le saviez-vous ? »
+// (des faits réels) glissés entre les cartels.
 export const SALLES = [
-  { id: 'numerique', note: "On m'a demandé de ranger les machines par taille. Impossible : la plus puissante tient dans une poche.", nom: 'Salle du Numérique', icone: '⌨', resume: 'Machines, réseaux et intelligences qui ont changé la façon de penser.' },
-  { id: 'vivant', note: "Merci de ne pas toucher la ferme verticale. Les tomates sont vraies, et elles sont à moi.", nom: 'Salle du Vivant', icone: '✚', resume: 'Santé, biologie et alimentation : soigner et nourrir mieux.' },
-  { id: 'cosmos', note: "Oui, la comète Tchouri ressemble à un canard en caoutchouc. Je n'invente rien, regardez les photos de Rosetta.", nom: 'Salle du Cosmos', icone: '✦', resume: 'Explorer l\'Univers, du système solaire aux trous noirs.' },
-  { id: 'energie', note: "Un jour, cette salle s'éclairera toute seule avec le soleil stocké la veille. En 2046, c'est déjà le cas.", nom: 'Salle Énergie & Climat', icone: '☀', resume: 'Produire, stocker et partager l\'énergie sans abîmer la planète.' },
+  { id: 'numerique', note: "On m'a demandé de ranger les machines par taille. Impossible : la plus puissante tient dans une poche.", nom: 'Salle du Numérique', icone: '⌨', resume: 'Machines, réseaux et intelligences qui ont changé la façon de penser.',
+    accrochage: { nom: 'en escalier, comme les broches d\'une puce', decalages: [0, 70, 140, 70, 0, 70] }, phare: 'smartphone',
+    saviez: [
+      'Le premier SMS de l\'histoire, envoyé en décembre 1992, disait simplement « Merry Christmas ».',
+      'En 1947, l\'équipe de Grace Hopper trouve une vraie mite coincée dans un relais de l\'ordinateur Mark II : le premier « bug » de l\'informatique.',
+    ] },
+  { id: 'vivant', note: "Merci de ne pas toucher la ferme verticale. Les tomates sont vraies, et elles sont à moi.", nom: 'Salle du Vivant', icone: '✚', resume: 'Santé, biologie et alimentation : soigner et nourrir mieux.',
+    accrochage: { nom: 'en double hélice, comme l\'ADN', decalages: [0, 100, 30, 110, 10, 90, 40] }, phare: 'arnm',
+    saviez: [
+      'Déroulé, l\'ADN d\'une seule de nos cellules mesurerait environ deux mètres.',
+      'Le premier vaccin, contre la variole, a été mis au point par Edward Jenner en 1796. En 1980, la maladie était déclarée éradiquée.',
+    ] },
+  { id: 'cosmos', note: "Oui, la comète Tchouri ressemble à un canard en caoutchouc. Je n'invente rien, regardez les photos de Rosetta.", nom: 'Salle du Cosmos', icone: '✦', resume: 'Explorer l\'Univers, du système solaire aux trous noirs.',
+    accrochage: { nom: 'en trajectoire de lancement, qui monte vers la droite', decalages: [210, 140, 70, 0, 140, 70, 0, 70] }, phare: 'trou-noir',
+    saviez: [
+      'La lumière du Soleil met environ 8 minutes à nous parvenir : on le voit toujours tel qu\'il était 8 minutes plus tôt.',
+      'Sur Vénus, un jour dure plus longtemps qu\'une année : la planète tourne sur elle-même plus lentement qu\'autour du Soleil.',
+    ] },
+  { id: 'energie', note: "Un jour, cette salle s'éclairera toute seule avec le soleil stocké la veille. En 2046, c'est déjà le cas.", nom: 'Salle Énergie & Climat', icone: '☀', resume: 'Produire, stocker et partager l\'énergie sans abîmer la planète.',
+    accrochage: { nom: 'en arc, comme la course du soleil dans le ciel', decalages: [120, 40, 0, 40, 120, 60, 0, 60] }, phare: 'fusion',
+    saviez: [
+      'En une heure et demie environ, la Terre reçoit du Soleil autant d\'énergie que l\'humanité en consomme en une année.',
+      'Le premier panneau solaire au silicium, présenté par les laboratoires Bell en 1954, convertissait environ 6 % de la lumière en électricité.',
+    ] },
 ];
 
 export const SALLE_2046 = { id: 'vision', note: "Si vous lisez ceci, c'est que vous vous souvenez. Merci d'être revenu.", nom: 'Vision 2046', icone: '◎', resume: 'La dernière salle. Elle s\'ouvre quand chaque salle a retrouvé au moins un souvenir.' };
@@ -20,7 +43,11 @@ export const OBJETS = [
   { id: 'traducteur', icone: '❝', nom: 'Le traducteur universel hors ligne', annee: 2031, salle: 'numerique', prix: 70, futur: true,
     texte: 'Une oreillette sobre traduit 400 langues sans réseau. Les langues rares deviennent les mieux protégées du monde.' },
   { id: 'quantique', icone: '⚛', nom: 'Le quantique au lycée', annee: 2044, salle: 'numerique', prix: 110, futur: true,
-    texte: 'Chaque lycée reçoit un petit ordinateur quantique partagé. Les élèves simulent des molécules en cours de chimie.' },
+    texte: 'Chaque lycée accède à distance à un ordinateur quantique partagé. Les élèves simulent des molécules en cours de chimie.' },
+  { id: 'raspberry', icone: '▦', nom: 'L\'ordinateur à 35 dollars', annee: 2012, salle: 'numerique', prix: 20, futur: false,
+    texte: 'Le Raspberry Pi, un ordinateur grand comme une carte bancaire, pensé pour apprendre la programmation à l\'école. Des millions d\'élèves s\'en servent.' },
+  { id: 'ia-dialogue', icone: '⁂', nom: 'Les IA qui conversent', annee: 2022, salle: 'numerique', prix: 30, futur: false,
+    texte: 'Fin 2022, une intelligence artificielle capable de dialoguer en langage courant est ouverte au grand public. Des millions de personnes l\'adoptent en quelques semaines.' },
 
   // --- Salle du Vivant ---
   { id: 'crispr', icone: '✂', nom: 'Les ciseaux génétiques CRISPR-Cas9', annee: 2012, salle: 'vivant', prix: 30, futur: false,
@@ -29,8 +56,12 @@ export const OBJETS = [
     texte: 'Une IA prédit la forme 3D des protéines avec une précision proche de l\'expérience, un casse-tête vieux de 50 ans.' },
   { id: 'arnm', icone: '✚', nom: 'Les vaccins à ARN messager', annee: 2020, salle: 'vivant', prix: 25, futur: false,
     texte: 'Des décennies de recherche aboutissent : des vaccins conçus en quelques semaines sont administrés en milliards de doses.' },
-  { id: 'ferme', icone: '❦', nom: 'La ferme verticale de quartier', annee: 2033, salle: 'vivant', prix: 60, futur: true,
-    texte: 'Chaque quartier cultive ses légumes en tours lumineuses, avec 90 % d\'eau en moins. Les tomates voyagent 200 mètres.' },
+  { id: 'ferme', icone: '❦', nom: 'La ferme verticale de quartier', annee: 2038, salle: 'vivant', prix: 60, futur: true,
+    texte: 'Dans les grandes villes, chaque quartier cultive ses légumes en tours lumineuses, avec 90 % d\'eau en moins. Les tomates voyagent 200 mètres.' },
+  { id: 'paludisme', icone: '⚕', nom: 'Le premier vaccin contre le paludisme', annee: 2021, salle: 'vivant', prix: 30, futur: false,
+    texte: 'L\'OMS recommande le vaccin RTS,S pour les enfants d\'Afrique subsaharienne, après un essai auprès de plus de 800 000 enfants au Ghana, au Kenya et au Malawi.' },
+  { id: 'crispr-soin', icone: '✜', nom: 'La première thérapie CRISPR', annee: 2023, salle: 'vivant', prix: 35, futur: false,
+    texte: 'Onze ans après l\'invention des ciseaux génétiques, le Royaume-Uni autorise le premier traitement qui les utilise, contre la drépanocytose et la bêta-thalassémie.' },
   { id: 'puce', icone: '▣', nom: 'La puce de diagnostic à 1 €', annee: 2037, salle: 'vivant', prix: 80, futur: true,
     texte: 'Une goutte de sang, une puce en papier, un diagnostic en dix minutes, partout sur la planète.' },
 
@@ -45,6 +76,10 @@ export const OBJETS = [
     texte: 'Huit radiotélescopes reliés en un « télescope » grand comme la Terre photographient l\'ombre du trou noir de M87.' },
   { id: 'webb', icone: '⬡', nom: 'Le télescope James Webb', annee: 2021, salle: 'cosmos', prix: 35, futur: false,
     texte: 'Lancé le 25 décembre 2021, il observe en infrarouge des galaxies nées peu après le Big Bang.' },
+  { id: 'dart', icone: '➚', nom: 'DART dévie un astéroïde', annee: 2022, salle: 'cosmos', prix: 30, futur: false,
+    texte: 'Une sonde de la NASA percute l\'astéroïde Dimorphos et raccourcit son orbite de 32 minutes. Pour la première fois, l\'humanité modifie la course d\'un astre.' },
+  { id: 'bouclier', icone: '◈', nom: 'Le bouclier planétaire', annee: 2036, salle: 'cosmos', prix: 90, futur: true,
+    texte: 'Un télescope spatial a repéré la plupart des astéroïdes de plus de 140 mètres qui croisent notre route, et un impacteur reste prêt à décoller. Le ciel est sous surveillance.' },
   { id: 'lune', icone: '☾', nom: 'Le village lunaire international', annee: 2039, salle: 'cosmos', prix: 100, futur: true,
     texte: 'Douze pays partagent une base au pôle Sud de la Lune. On y apprend à recycler 99 % de l\'eau.' },
 
@@ -59,8 +94,10 @@ export const OBJETS = [
     texte: 'Du sel plutôt que du lithium : des batteries bon marché stockent le soleil de midi pour la nuit.' },
   { id: 'dessalement', icone: '≈', nom: 'Le dessalement solaire pour tous', annee: 2035, salle: 'energie', prix: 80, futur: true,
     texte: 'Des membranes solaires transforment l\'eau de mer en eau potable sans électricité, au bord de chaque côte.' },
-  { id: 'fusion-compacte', icone: '✹', nom: 'Le réacteur à fusion compact', annee: 2042, salle: 'energie', prix: 120, futur: true,
-    texte: 'Un réacteur de la taille d\'un camion alimente une ville moyenne. Les centrales à charbon deviennent des musées.' },
+  { id: 'fusion-compacte', icone: '✹', nom: 'Les centrales à fusion', annee: 2042, salle: 'energie', prix: 120, futur: true,
+    texte: 'Les premières centrales à fusion alimentent chacune une ville moyenne, sans émettre de CO₂. Les centrales à charbon deviennent des musées.' },
+  { id: 'accord-paris', icone: '♁', nom: 'L\'Accord de Paris', annee: 2015, salle: 'energie', prix: 20, futur: false,
+    texte: 'À la COP21, presque tous les pays du monde s\'engagent à contenir le réchauffement bien en dessous de 2 °C. Une première pour le climat.' },
 
   // --- Objet spécial : l'objet connecté du défi n°6, l'assistant du plan ---
   { id: 'chrono-poche', icone: '▤', nom: 'La Chrono-Poche', annee: 2041, salle: 'numerique', prix: 40, futur: true, special: true,
@@ -71,8 +108,10 @@ export const OBJETS = [
     texte: 'Le musée que vous êtes en train de reconstruire. En 2046, il inspire une nouvelle génération de Nuitudiants.' },
 ];
 
+const PAR_ID = new Map(OBJETS.map((o) => [o.id, o]));
 export function objetsDe(salle) { return OBJETS.filter((o) => o.salle === salle); }
-export function objet(id) { return OBJETS.find((o) => o.id === id); }
+export function objet(id) { return PAR_ID.get(id); }
+export const nomSalle = (id) => (id === SALLE_2046.id ? SALLE_2046.nom : SALLES.find((s) => s.id === id)?.nom || id);
 
 // Mémoires mystère : elles ne s'achètent pas. Chaque partie de casino a une petite chance d'en débloquer une.
 export const MYSTERES = [
@@ -88,12 +127,4 @@ export const MYSTERES = [
     texte: 'Une symphonie composée note à note à partir des ondes gravitationnelles captées depuis 2015. Elle dure exactement 30 ans.' },
   { id: 'jeton-zero', nom: 'Le jeton zéro', annee: 2046,
     texte: 'Le tout premier Chronos jamais frappé. Celui qui le possède, dit la légende, se souvient de tout.' },
-];
-
-// Époques de la Frise des Inventions (défi n°1)
-export const EPOQUES = [
-  { id: 'e1', nom: '2006-2016', debut: 2006, fin: 2016 },
-  { id: 'e2', nom: '2016-2026', debut: 2016, fin: 2026 },
-  { id: 'e3', nom: '2026-2036', debut: 2026, fin: 2036 },
-  { id: 'e4', nom: '2036-2046', debut: 2036, fin: 2046 },
 ];
