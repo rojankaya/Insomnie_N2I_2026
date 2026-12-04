@@ -2,7 +2,6 @@
 import { etat, sauver, abonner, depenser, possede, reinitialiser, annoncer } from './state.js';
 import { SALLES, SALLE_2046, OBJETS, MYSTERES, objetsDe, objet } from './data.js';
 import { pageCasino } from './casino.js';
-import { pageCasseBriques } from './cassebriques.js';
 import { pageReserves } from './dedale.js';
 import { montrerChronoPoche } from './chronopoche.js';
 import { boutonPingu, arreterPingu } from './pingu.js';
@@ -67,10 +66,10 @@ function pagePlan(main) {
 
     <h2>Gagner des Chronos</h2>
     <div class="grille">
-      <a class="carte" href="#/jeu/casse-briques"><h3>Le Mur de l'Oubli</h3><p>Casse-briques : chaque brique est un problème du monde, chaque brique cassée révèle une solution.</p></a>
+      <a class="carte" href="#/salle/cosmos/casser"><h3>Casser cette page</h3><p>Dans chaque salle, la balle casse les vrais éléments du site : titres, cartels, boutons. Le musée se restaure à la fin.</p></a>
       <a class="carte" href="#/reserves"><h3>Les Réserves du musée</h3><p>Descendez chercher un souvenir effacé dans le labyrinthe des réserves, en évitant les gardiens robots… ou en les étourdissant au laser.</p></a>
       <a class="carte" href="#/salle/numerique"><h3>Pingu, gardien de nuit</h3><p>Dans chaque salle, réveillez Pingu : il saute de balise en balise pour rattraper les souvenirs qui s'envolent.</p></a>
-      <a class="carte" href="#/casino"><h3>Le Casino du Temps</h3><p>Frise des Inventions, machine à sous quantique et 21 de 2046. La frise peut libérer une mémoire mystère.</p></a>
+      <a class="carte" href="#/casino"><h3>Le Casino du Temps</h3><p>Frise des Inventions, Pari chronologique, machine à sous des souvenirs et 21 de 2046 avec des joueurs IA. La frise peut libérer une mémoire mystère.</p></a>
     </div>
 
     <h2 id="mysteres-titre"></h2>
@@ -176,7 +175,7 @@ function finDeSalle(s, objs) {
       <p class="banc-assise"><strong>Banc</strong> · Asseyez-vous un instant : l'audioguide raconte la salle en une minute.</p>
       ${voixDisponible() ? '<button type="button" class="secondaire" id="audioguide">Écouter l\'audioguide</button>' : '<a class="bouton secondaire" href="#/visite">Suivre la visite guidée</a>'}
     </div>
-    <p class="note">Il vous manque des Chronos ? <a href="#/jeu/casse-briques">Casse-briques</a>, <a href="#/reserves">Réserves</a> ou Pingu juste au-dessus. Un souvenir effacé peut aussi se récupérer gratuitement dans les réserves.</p>
+    <p class="note">Il vous manque des Chronos ? <a href="#/reserves">Réserves</a>, « Casser cette page » ou Pingu juste au-dessus. Un souvenir effacé peut aussi se récupérer gratuitement dans les réserves.</p>
     <nav class="suite-visite" aria-label="Suite de la visite">
       ${avant ? `<a href="#/salle/${avant.id}">← ${avant.nom}</a>` : '<a href="#/">← Plan du musée</a>'}
       ${apres ? `<a href="#/salle/${apres.id}">${apres.nom} →</a>` : '<a href="#/">Retour au plan →</a>'}
@@ -316,7 +315,7 @@ function pageAPropos(main) {
     <h2>Défis relevés</h2>
     <ul>
       <li>n°1 All in sur l'expérience utilisateur (CGI) : le Casino du Temps (frise-roulette, machine à sous, 21) et ses mémoires mystère.</li>
-      <li>n°3 Casse-site (Capgemini) : le Mur de l'Oubli, et « Casser cette page » dans chaque salle.</li>
+      <li>n°3 Casse-site (Capgemini) : « Casser cette page » dans chaque salle, la balle casse les vrais éléments du site.</li>
       <li>n°6 Ctrl+Alt+Lab (myDiL Lille) : la Chrono-Poche, assistante du plan : une console portable rafistolée avec une IA de poche, dont la télémétrie arrive en direct (jumeau numérique).</li>
       <li>n°11 Dédale emagresal of ze night (Lasergame-Evolution) : les Réserves du musée : un labyrinthe où l'on récupère un souvenir effacé, gardé par des robots de sécurité qu'on évite ou qu'on étourdit au pistolet laser.</li>
       <li>n°24 Le pingouin prend la page ! (Kernel Panic Systems) : Pingu, gardien de nuit.</li>
@@ -346,7 +345,8 @@ function route() {
   else if (a === 'visite') res = pageVisite(main);
   else if (a === 'boutique') res = pageBoutique(main);
   else if (a === 'casino') res = pageCasino(main);
-  else if (a === 'jeu' && b === 'casse-briques') res = pageCasseBriques(main);
+  // l'ancien onglet Casse-briques : on envoie vers le Casse-site d'une salle
+  else if (a === 'jeu' && b === 'casse-briques') { location.replace('#/salle/cosmos/casser'); return; }
   else if (a === 'reserves') res = pageReserves(main, b);
   else if (a === 'jeu' && b === 'dedale') { location.hash = '#/reserves'; return; }
   else if (a === 'vitrine') { location.hash = '#/'; return; }

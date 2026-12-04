@@ -11,7 +11,7 @@ const DEFAUT = {
   sons: false,
   // statistiques du casino, pour le salon des probabilités
   stats: { tours: 0, gains: 0, sorties: {}, slots: { tours: 0, gains: 0 }, blackjack: { mains: 0, gains: 0 }, pari: { manches: 0, gains: 0 }, parties: 0 },
-  journal: [],          // dernières entrées « + 12 Chronos (casse-briques) »
+  journal: [],          // dernières entrées « + 12 Chronos (réserves du musée) »
 };
 
 function charger() {

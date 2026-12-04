@@ -222,7 +222,7 @@ export function pageCasino(main) {
     const mise = Math.floor(Number(champ.value));
     if (!Number.isFinite(mise) || mise < 1) { sortie.textContent = 'La mise doit être d\'au moins 1 Chronos.'; return 0; }
     if (!depenser(mise, 'mise au casino')) {
-      sortie.innerHTML = `Réserve insuffisante (${etat.chronos} Chronos). <a href="#/jeu/casse-briques">Gagnez des Chronos</a> en jouant.`;
+      sortie.innerHTML = `Réserve insuffisante (${etat.chronos} Chronos). <a href="#/reserves">Gagnez des Chronos</a> dans les Réserves.`;
       return 0;
     }
     majSolde();
@@ -285,7 +285,7 @@ export function pageCasino(main) {
     if (occupe.roue) return;
     const sortie = $('#r-roue');
     if (!depenser(PRIX_FRISE, 'tour de frise')) {
-      sortie.innerHTML = `Il faut ${PRIX_FRISE} Chronos pour lancer la frise (vous en avez ${etat.chronos}). <a href="#/jeu/casse-briques">Gagnez des Chronos</a> en jouant.`;
+      sortie.innerHTML = `Il faut ${PRIX_FRISE} Chronos pour lancer la frise (vous en avez ${etat.chronos}). <a href="#/reserves">Gagnez des Chronos</a> dans les Réserves.`;
       return;
     }
     majSolde();
